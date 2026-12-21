@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fff0f5" />
+    <title>A little question for you</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        overflow: hidden;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .question-screen {
+        display: grid;
+        min-height: 100vh;
+        padding: 24px;
+        place-items: center;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 12% 18%, #ffe0ed 0, transparent 34%),
+          radial-gradient(ellipse at 88% 82%, #ffd6e5 0, transparent 32%),
+          linear-gradient(145deg, #fff8fb, #fff0f5 54%, #ffeaf2);
+        transition: opacity 500ms ease, transform 700ms ease;
+      }
+
+      .question-screen::before,
+      .question-screen::after {
+        position: absolute;
+        color: #f3a5bf;
+        content: "♡";
+        font-family: Georgia, serif;
+        pointer-events: none;
+        animation: float 5s ease-in-out infinite;
+      }
+
+      .question-screen::before {
+        top: 12%;
+        left: 13%;
+        font-size: clamp(42px, 8vw, 88px);
+        transform: rotate(-15deg);
+      }
+
+      .question-screen::after {
+        right: 12%;
+        bottom: 12%;
+        font-size: clamp(56px, 10vw, 112px);
+        animation-delay: -2.5s;
+      }
+
+      .card {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 520px);
+        padding: clamp(34px, 7vw, 58px) 28px 34px;
+        border: 1px solid rgb(255 255 255 / 85%);
+        border-radius: 30px;
+        background: rgb(255 255 255 / 76%);
+        box-shadow: 0 24px 70px rgb(166 77 112 / 14%);
+        text-align: center;
+        backdrop-filter: blur(12px);
+      }
+
+      .heart {
+        display: inline-grid;
+        width: 58px;
+        height: 58px;
+        margin-bottom: 20px;
+        border-radius: 50%;
+        background: #fff0f5;
+        color: #e85d88;
+        font-size: 30px;
+        place-items: center;
+        animation: heartbeat 1.8s ease-in-out infinite;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: #c26b88;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        color: #572c40;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.2rem, 8vw, 3.35rem);
+        font-weight: 500;
+        letter-spacing: -0.045em;
+      }
+
+      .subtitle {
+        margin: 14px 0 26px;
+        color: #986d7e;
+        font-size: 1rem;
+      }
+
+      .button-stage {
+        position: relative;
+        width: min(100%, 340px);
+        height: 84px;
+        margin: 0 auto;
+      }
+
+      .choice {
+        position: absolute;
+        top: 16px;
+        min-width: 104px;
+        padding: 13px 24px;
+        border: 0;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 700;
+        transition:
+          left 180ms ease,
+          top 180ms ease,
+          transform 180ms ease,
+          box-shadow 180ms ease,
+          background 180ms ease;
+      }
+
+      .yes-button {
+        left: 20%;
+        background: linear-gradient(135deg, #ed7297, #df4d7b);
+        box-shadow: 0 8px 20px rgb(223 77 123 / 26%);
+        color: white;
+      }
+
+      .yes-button:hover {
+        transform: translateY(-2px) scale(1.04);
+        box-shadow: 0 11px 24px rgb(223 77 123 / 34%);
+      }
+
+      .no-button {
+        left: 58%;
+        background: #fff;
+        box-shadow: 0 5px 16px rgb(102 63 78 / 12%);
+        color: #795b68;
+      }
+
+      .no-button:hover {
+        background: #fff9fb;
+      }
+
+      .note {
+        margin: 4px 0 0;
+        color: #b18b9a;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 0.9rem;
+        font-style: italic;
+      }
+
+      .flower-screen {
+        position: fixed;
+        z-index: 2;
+        inset: 0;
+        display: grid;
+        overflow: hidden;
+        background: #03050b;
+        color: white;
+        opacity: 0;
+        pointer-events: none;
+        place-items: center;
+        transition: opacity 900ms ease;
+      }
+
+      .flower-content {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .flower-message {
+        margin: 0 0 -18px;
+        color: #b6eaff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1rem, 4vw, 1.6rem);
+        letter-spacing: 0.12em;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 1s ease 1.6s, transform 1s ease 1.6s;
+      }
+
+      .flower {
+        width: min(96vw, 760px);
+        height: min(78vh, 780px);
+        overflow: visible;
+      }
+
+      .petal-outline {
+        fill: none;
+        stroke: var(--petal-color);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.5;
+        opacity: 0;
+        animation: bloom-outline 900ms ease-out both;
+        animation-delay: calc(var(--petal-index) * 65ms);
+      }
+
+      .translation-line {
+        fill: var(--petal-color);
+        font-family: "Noto Sans", "Segoe UI", "Arial Unicode MS", sans-serif;
+        font-weight: 600;
+        opacity: 0;
+        animation: appear 700ms ease-out both;
+        animation-delay: calc(var(--petal-index) * 55ms + var(--row-index) * 24ms);
+      }
+
+      .flower-center {
+        fill: #071b49;
+        stroke: #77dcff;
+        stroke-width: 2;
+        filter: drop-shadow(0 0 12px #278eff);
+        animation: bloom-center 700ms ease-out 900ms both;
+      }
+
+      .center-word {
+        fill: #d7f6ff;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-anchor: middle;
+        dominant-baseline: middle;
+        opacity: 0;
+        animation: appear 700ms ease-out 1.2s both;
+      }
+
+      .stem,
+      .leaf {
+        opacity: 0;
+        stroke: #287cff;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .stem {
+        stroke-width: 9;
+        animation: appear 900ms ease-out 450ms both;
+      }
+
+      .leaf {
+        fill: #123f91;
+        stroke-width: 2;
+        animation: appear 800ms ease-out both;
+      }
+
+      .leaf-one {
+        animation-delay: 850ms;
+      }
+
+      .leaf-two {
+        animation-delay: 1.05s;
+      }
+
+      .sparkle {
+        opacity: 0;
+        animation: twinkle 2.4s ease-in-out 1.5s infinite;
+      }
+
+      .sparkle:nth-of-type(2n) {
+        animation-delay: 2s;
+      }
+
+      .show-flower .question-screen {
+        opacity: 0;
+        transform: scale(1.04);
+        pointer-events: none;
+      }
+
+      .show-flower .flower-screen {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .show-flower .flower-message {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .flower-followup {
+        position: fixed;
+        z-index: 3;
+        right: 16px;
+        bottom: clamp(14px, 3vh, 30px);
+        left: 16px;
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        color: #e7f5ff;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(18px);
+        transition: opacity 500ms ease, transform 500ms ease;
+      }
+
+      .flower-question-ready .flower-content {
+        transform: translateY(-36px) scale(0.82);
+        transition: transform 650ms ease;
+      }
+
+      .flower-question-ready .flower-followup {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      .followup-question {
+        margin: 0;
+        padding: 10px 18px;
+        border: 1px solid rgb(143 229 255 / 28%);
+        border-radius: 999px;
+        background: rgb(5 12 28 / 78%);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1rem, 3.8vw, 1.45rem);
+        text-align: center;
+        text-shadow: 0 0 16px rgb(87 174 255 / 50%);
+      }
+
+      .next-button {
+        padding: 11px 34px;
+        border: 1px solid rgb(255 255 255 / 55%);
+        border-radius: 999px;
+        background: linear-gradient(135deg, #ed7297, #df4d7b);
+        box-shadow: 0 8px 26px rgb(223 77 123 / 35%);
+        color: white;
+        cursor: pointer;
+        font-size: 0.88rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+
+      .next-button:hover {
+        box-shadow: 0 12px 30px rgb(223 77 123 / 48%);
+        transform: translateY(-2px);
+      }
+
+      .gift-screen,
+      .word-screen,
+      .space-screen {
+        position: fixed;
+        z-index: 3;
+        inset: 0;
+        overflow: hidden;
+        background: #07040d;
+        color: white;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 700ms ease;
+      }
+
+      .gift-screen {
+        display: grid;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgb(143 43 94 / 24%), transparent 48%),
+          radial-gradient(ellipse at 50% 100%, rgb(51 23 72 / 28%), transparent 45%),
+          #100914;
+        place-items: center;
+      }
+
+      .gift-content {
+        width: min(calc(100% - 32px), 850px);
+        padding: 24px 0;
+        text-align: center;
+      }
+
+      .gift-eyebrow {
+        margin: 0 0 10px;
+        color: #eda8c4;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .gift-heading {
+        margin: 0 0 clamp(24px, 5vh, 44px);
+        color: #fff1f7;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2rem, 6vw, 3.3rem);
+        font-weight: 500;
+      }
+
+      .gift-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(10px, 3vw, 22px);
+      }
+
+      .gift-choice {
+        min-width: 0;
+        min-height: 220px;
+        padding: 20px 10px 18px;
+        border: 1px solid rgb(255 213 233 / 16%);
+        border-radius: 22px;
+        background: linear-gradient(160deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 3%));
+        color: #fff4f8;
+        cursor: pointer;
+        transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
+      }
+
+      .gift-choice:hover,
+      .gift-choice:focus-visible {
+        border-color: rgb(255 190 221 / 65%);
+        background: linear-gradient(160deg, rgb(255 255 255 / 14%), rgb(255 255 255 / 5%));
+        outline: none;
+        transform: translateY(-8px);
+      }
+
+      .gift-art {
+        position: relative;
+        display: block;
+        width: 108px;
+        height: 108px;
+        margin: 0 auto 10px;
+        filter: drop-shadow(0 10px 16px rgb(0 0 0 / 28%));
+        transition: transform 220ms ease;
+      }
+
+      .gift-choice:hover .gift-art {
+        transform: rotate(-4deg) scale(1.08);
+      }
+
+      .gift-box {
+        position: absolute;
+        right: 16px;
+        bottom: 5px;
+        left: 16px;
+        height: 62px;
+        border-radius: 5px 5px 12px 12px;
+        background: linear-gradient(135deg, var(--gift-light), var(--gift-dark));
+      }
+
+      .gift-lid {
+        position: absolute;
+        z-index: 1;
+        top: 31px;
+        right: 9px;
+        left: 9px;
+        height: 18px;
+        border-radius: 5px;
+        background: var(--gift-light);
+      }
+
+      .gift-ribbon {
+        position: absolute;
+        z-index: 2;
+        top: 32px;
+        bottom: 6px;
+        left: calc(50% - 6px);
+        width: 12px;
+        background: var(--gift-ribbon);
+      }
+
+      .gift-bow {
+        position: absolute;
+        z-index: 3;
+        top: 16px;
+        left: calc(50% - 7px);
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--gift-ribbon);
+      }
+
+      .gift-bow::before,
+      .gift-bow::after {
+        position: absolute;
+        top: -8px;
+        width: 27px;
+        height: 20px;
+        border: 6px solid var(--gift-ribbon);
+        border-radius: 50% 50% 50% 8px;
+        content: "";
+      }
+
+      .gift-bow::before {
+        right: 5px;
+        transform: rotate(28deg);
+      }
+
+      .gift-bow::after {
+        left: 5px;
+        transform: scaleX(-1) rotate(28deg);
+      }
+
+      .gift-choice:nth-child(1) {
+        --gift-light: #ff9fbd;
+        --gift-dark: #d94379;
+        --gift-ribbon: #ffe4a0;
+      }
+
+      .gift-choice:nth-child(2) {
+        --gift-light: #a68aff;
+        --gift-dark: #633fc4;
+        --gift-ribbon: #ffd2e6;
+      }
+
+      .gift-choice:nth-child(3) {
+        --gift-light: #ffba83;
+        --gift-dark: #d76b75;
+        --gift-ribbon: #fff0ae;
+      }
+
+      .gift-label {
+        display: block;
+        margin-top: 16px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(0.95rem, 2.4vw, 1.2rem);
+      }
+
+      .word-screen {
+        z-index: 4;
+        background:
+          radial-gradient(ellipse at center, rgb(8 28 68 / 40%), transparent 66%),
+          #020307;
+      }
+
+      .word-cloud {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      .floating-phrase {
+        position: absolute;
+        display: block;
+        max-width: 94vw;
+        color: var(--phrase-color);
+        font-family: "Noto Sans", "Segoe UI", "Arial Unicode MS", sans-serif;
+        font-weight: 600;
+        line-height: 1.15;
+        text-shadow: 0 0 8px currentColor, 0 0 22px currentColor;
+        white-space: nowrap;
+        animation:
+          phrase-drift var(--drift-duration) ease-in-out var(--phrase-delay) infinite alternate,
+          phrase-blink var(--blink-duration) ease-in-out var(--phrase-delay) infinite;
+      }
+
+      .space-screen {
+        z-index: 5;
+        background:
+          radial-gradient(ellipse at 50% 54%, rgb(15 31 77 / 20%), transparent 55%),
+          #02040a;
+      }
+
+      .space-stars {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      .space-star {
+        position: absolute;
+        top: var(--star-y);
+        left: var(--star-x);
+        width: var(--star-size);
+        height: var(--star-size);
+        border-radius: 50%;
+        background: #dcecff;
+        box-shadow: 0 0 8px 1px rgb(168 203 255 / 55%);
+      }
+
+      .earth-journey {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+
+      .earth-label {
+        position: absolute;
+        z-index: 1;
+        top: 19%;
+        left: 0;
+        width: 100%;
+        margin: 0;
+        color: #dceeff;
+        font-size: clamp(0.7rem, 2vw, 1rem);
+        letter-spacing: 0.22em;
+        text-align: center;
+        text-shadow: 0 0 14px #4ba9ff;
+      }
+
+      .earth-planet {
+        width: min(72vmin, 680px);
+        height: min(72vmin, 680px);
+        overflow: visible;
+        filter: drop-shadow(0 0 34px rgb(39 125 255 / 45%));
+      }
+
+      .moon-arrival {
+        position: absolute;
+        top: 19%;
+        right: 15%;
+        width: clamp(54px, 8vmin, 96px);
+        aspect-ratio: 1;
+        opacity: 0;
+      }
+
+      .moon-arrival svg,
+      .moon-hero {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .moon-focus {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        pointer-events: none;
+        place-items: center;
+        opacity: 0;
+      }
+
+      .moon-hero {
+        width: min(68vmin, 700px);
+        height: min(68vmin, 700px);
+        filter: drop-shadow(0 0 40px rgb(152 193 255 / 45%));
+      }
+
+      .moon-title {
+        position: absolute;
+        top: clamp(24px, 7vh, 76px);
+        left: 12px;
+        width: calc(100% - 24px);
+        margin: 0;
+        color: #edf5ff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.5rem, 6vw, 3.4rem);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        opacity: 0;
+        text-align: center;
+        text-shadow: 0 0 18px #65a8ff, 0 0 42px #3468cf;
+      }
+
+      .show-space .space-star {
+        animation: star-twinkle var(--star-duration) ease-in-out var(--star-delay) infinite alternate;
+      }
+
+      .show-space .earth-journey {
+        animation: earth-zoom-out 8s cubic-bezier(0.45, 0, 0.7, 1) forwards;
+      }
+
+      .show-space .earth-label {
+        animation: earth-label-fade 4s ease 2.8s both;
+      }
+
+      .show-space .moon-arrival {
+        animation: moon-arrives 4.3s ease-in-out 4s both;
+      }
+
+      .show-space .moon-focus {
+        animation: moon-zoom-in 3.8s cubic-bezier(0.2, 0.72, 0.25, 1) 7.3s both;
+      }
+
+      .show-space .moon-title {
+        animation: appear 1.2s ease-out 9.5s both;
+      }
+
+      .show-gifts .flower-screen,
+      .show-words .flower-screen,
+      .show-space .flower-screen {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .show-gifts .gift-screen {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .show-words .gift-screen,
+      .show-space .gift-screen {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .show-words .word-screen,
+      .show-space .space-screen {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      @keyframes float {
+        0%, 100% { translate: 0 0; }
+        50% { translate: 0 -14px; }
+      }
+
+      @keyframes heartbeat {
+        0%, 100% { transform: scale(1); }
+        12% { transform: scale(1.12); }
+        24% { transform: scale(1); }
+        36% { transform: scale(1.08); }
+      }
+
+      @keyframes bloom-outline {
+        from { opacity: 0; }
+        to { opacity: 0.45; }
+      }
+
+      @keyframes appear {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes bloom-center {
+        from { opacity: 0; transform: scale(0.1); }
+        to { opacity: 1; transform: scale(1); }
+      }
+
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.1; transform: scale(0.7); }
+        50% { opacity: 1; transform: scale(1.3); }
+      }
+
+      @keyframes phrase-drift {
+        from { transform: translate(0, 0) rotate(var(--phrase-angle)); }
+        to { transform: translate(var(--phrase-dx), var(--phrase-dy)) rotate(var(--phrase-angle)); }
+      }
+
+      @keyframes phrase-blink {
+        0%, 100% { opacity: 0.38; filter: brightness(0.8); }
+        50% { opacity: 1; filter: brightness(1.5); }
+      }
+
+      @keyframes star-twinkle {
+        from { opacity: 0.25; transform: scale(0.65); }
+        to { opacity: 1; transform: scale(1.25); }
+      }
+
+      @keyframes earth-zoom-out {
+        0% { opacity: 1; transform: scale(4.8); }
+        55% { opacity: 1; transform: scale(1.05); }
+        78% { opacity: 1; transform: scale(1); }
+        100% { opacity: 0; transform: scale(0.9); }
+      }
+
+      @keyframes earth-label-fade {
+        0%, 60% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+
+      @keyframes moon-arrives {
+        0% { opacity: 0; transform: translate(70px, 45px) scale(0.35); }
+        20%, 72% { opacity: 1; transform: translate(0, 0) scale(1); }
+        100% { opacity: 0; transform: translate(-20px, 15px) scale(0.75); }
+      }
+
+      @keyframes moon-zoom-in {
+        0% { opacity: 0; transform: scale(0.025); }
+        18% { opacity: 1; }
+        100% { opacity: 1; transform: scale(1); }
+      }
+
+      @media (max-width: 420px) {
+        .card {
+          padding-right: 18px;
+          padding-left: 18px;
+        }
+
+        .button-stage {
+          width: min(100%, 300px);
+        }
+
+        .yes-button {
+          left: 13%;
+        }
+
+        .no-button {
+          left: 56%;
+        }
+
+        .gift-content {
+          width: calc(100% - 24px);
+        }
+
+        .gift-choice {
+          min-height: 176px;
+          padding: 12px 4px;
+          border-radius: 16px;
+        }
+
+        .gift-art {
+          transform: scale(0.78);
+          margin-bottom: -2px;
+        }
+
+        .gift-label {
+          margin-top: 2px;
+          font-size: 0.8rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          animation-delay: 0ms !important;
+          transition-duration: 0.01ms !important;
+          transition-delay: 0ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="question-screen">
+      <section class="card" aria-labelledby="question">
+        <div class="heart" aria-hidden="true">♥</div>
+        <p class="eyebrow">A tiny question</p>
+        <h1 id="question">Do you love me?</h1>
+        <p class="subtitle">Choose wisely, my heart is watching ♡</p>
+        <div class="button-stage" id="button-stage">
+          <button class="choice yes-button" id="yes-button" type="button">Yes!</button>
+          <button class="choice no-button" id="no-button" type="button">No</button>
+        </div>
+        <p class="note">There’s only one right answer...</p>
+      </section>
+    </main>
+
+    <section class="flower-screen" aria-label="A blue flower made of love in many languages" aria-hidden="true">
+      <div class="flower-content">
+        <p class="flower-message">I LOVE YOU • IN MANY LANGUAGES</p>
+        <svg class="flower" viewBox="0 0 500 650" role="img" aria-labelledby="flower-title flower-description">
+          <title id="flower-title">A blue flower made from love</title>
+          <desc id="flower-description">Its petals are formed from translations of I love you in languages from around the world.</desc>
+          <defs>
+            <filter id="flower-glow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <g class="sparkle" fill="#8bdcff">
+            <path d="M72 155l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" />
+            <circle cx="420" cy="205" r="4" />
+            <path d="M405 355l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" />
+            <circle cx="95" cy="370" r="3" />
+          </g>
+          <path class="stem" d="M250 294 C248 390 260 490 250 605" fill="none" />
+          <path class="leaf leaf-one" d="M250 470 C211 413 158 414 139 430 C160 480 205 495 250 470Z" />
+          <path class="leaf leaf-two" d="M252 527 C286 472 342 471 366 486 C345 532 302 551 252 527Z" />
+          <g id="petals"></g>
+          <g filter="url(#flower-glow)">
+            <circle class="flower-center" cx="250" cy="265" r="27" />
+            <text class="center-word" x="250" y="265">LOVE</text>
+          </g>
+        </svg>
+      </div>
+      <div class="flower-followup" aria-hidden="true">
+        <p class="followup-question">Do you think we finished babe 😏😏?</p>
+        <button class="next-button" id="next-button" type="button">NEXT</button>
+      </div>
+    </section>
+
+    <section class="gift-screen" aria-label="Choose a love-themed gift" aria-hidden="true">
+      <div class="gift-content">
+        <p class="gift-eyebrow">A little something for you</p>
+        <h2 class="gift-heading">Pick a present, babe</h2>
+        <div class="gift-grid">
+          <button class="gift-choice" type="button" data-message="love" aria-label="Open the I love you gift">
+            <span class="gift-art" aria-hidden="true">
+              <span class="gift-bow"></span>
+              <span class="gift-lid"></span>
+              <span class="gift-box"></span>
+              <span class="gift-ribbon"></span>
+            </span>
+            <span class="gift-label">For my love</span>
+          </button>
+          <button class="gift-choice" type="button" data-message="miss" aria-label="Open the I miss you gift">
+            <span class="gift-art" aria-hidden="true">
+              <span class="gift-bow"></span>
+              <span class="gift-lid"></span>
+              <span class="gift-box"></span>
+              <span class="gift-ribbon"></span>
+            </span>
+            <span class="gift-label">When I miss you</span>
+          </button>
+          <button class="gift-choice" type="button" data-message="moon" aria-label="Open the moon surprise">
+            <span class="gift-art" aria-hidden="true">
+              <span class="gift-bow"></span>
+              <span class="gift-lid"></span>
+              <span class="gift-box"></span>
+              <span class="gift-ribbon"></span>
+            </span>
+            <span class="gift-label">A little surprise</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="word-screen" id="word-screen" aria-label="Love in many languages" aria-hidden="true">
+      <div class="word-cloud" id="word-cloud" aria-hidden="true"></div>
+    </section>
+
+    <section class="space-screen" id="space-screen" aria-label="A journey from Earth to the Moon" aria-hidden="true">
+      <div class="space-stars" id="space-stars" aria-hidden="true"></div>
+      <div class="earth-journey" aria-hidden="true">
+        <p class="earth-label">A LITTLE CORNER OF EARTH</p>
+        <svg class="earth-planet" viewBox="0 0 600 600" role="img" aria-label="Earth seen from space">
+          <defs>
+            <radialGradient id="ocean-gradient" cx="34%" cy="28%">
+              <stop offset="0" stop-color="#65d6ff" />
+              <stop offset="0.55" stop-color="#177fd0" />
+              <stop offset="1" stop-color="#082f82" />
+            </radialGradient>
+            <linearGradient id="land-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#a8e09b" />
+              <stop offset="1" stop-color="#32896c" />
+            </linearGradient>
+            <clipPath id="earth-clip">
+              <circle cx="300" cy="300" r="250" />
+            </clipPath>
+          </defs>
+          <circle cx="300" cy="300" r="250" fill="url(#ocean-gradient)" />
+          <g clip-path="url(#earth-clip)">
+            <path d="M48 154 94 102l61-24 47 17 26 37-15 33-38 10-19 32-37 12-9 48-31 13-38-35-27-48z" fill="url(#land-gradient)" />
+            <path d="m177 292 38 10 29 37-13 47 18 42-19 58-26 48-28-34 7-44-24-34 8-54-21-38z" fill="#70bd83" />
+            <path d="m288 108 54-27 56 13 24 30 55 5 41 36-18 29-57-4-31 25-35-10-25 34-51-8-19-35-44-4-24-37z" fill="#85ce8f" />
+            <path d="m352 244 47-20 58 26 33 47 19 67-36 37-24 59-36-14-26-49-33-19-8-60-30-38z" fill="#72bf82" />
+            <path d="m84 255 20 13-9 27-22-9zM230 106l20 9-5 19-24-7zM471 398l22 4 8 24-23 13z" fill="#b5de91" opacity="0.8" />
+            <path d="M88 188c78 33 154 36 221 3m-205 131c89-30 170-18 240 22m-184 90c84-27 151-19 207 18" fill="none" stroke="#c7edff" stroke-opacity="0.25" stroke-width="8" />
+            <g transform="translate(282 244)">
+              <path d="M0 25c-19-22-28-33-28-46a28 28 0 1 1 56 0C28-8 19 3 0 25Z" fill="#ffb5c8" stroke="#fff0f5" stroke-width="4" />
+              <circle cy="-20" r="8" fill="#fff5f8" />
+            </g>
+            <path d="M48 154 94 102l61-24 47 17 26 37m64-24 54-27 56 13 24 30" fill="none" stroke="#d7f4ff" stroke-opacity="0.42" stroke-width="5" />
+          </g>
+          <circle cx="300" cy="300" r="250" fill="none" stroke="#a8e7ff" stroke-opacity="0.65" stroke-width="3" />
+        </svg>
+      </div>
+      <div class="moon-arrival" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <radialGradient id="small-moon-gradient" cx="35%" cy="30%">
+              <stop offset="0" stop-color="#fff" />
+              <stop offset="1" stop-color="#99a9c2" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="47" fill="url(#small-moon-gradient)" />
+          <circle cx="34" cy="35" r="8" fill="#8391a7" opacity="0.55" />
+          <circle cx="65" cy="59" r="12" fill="#8492a8" opacity="0.42" />
+          <circle cx="39" cy="72" r="5" fill="#74839b" opacity="0.5" />
+        </svg>
+      </div>
+      <div class="moon-focus" aria-hidden="true">
+        <svg class="moon-hero" viewBox="0 0 500 500">
+          <defs>
+            <radialGradient id="large-moon-gradient" cx="35%" cy="29%">
+              <stop offset="0" stop-color="#fff" />
+              <stop offset="0.62" stop-color="#d8e0ef" />
+              <stop offset="1" stop-color="#7e8ba2" />
+            </radialGradient>
+            <clipPath id="large-moon-clip">
+              <circle cx="250" cy="250" r="225" />
+            </clipPath>
+          </defs>
+          <circle cx="250" cy="250" r="225" fill="url(#large-moon-gradient)" />
+          <g clip-path="url(#large-moon-clip)" fill="#78869d" opacity="0.42">
+            <circle cx="160" cy="138" r="34" />
+            <circle cx="319" cy="157" r="54" />
+            <circle cx="365" cy="294" r="30" />
+            <circle cx="220" cy="330" r="63" />
+            <circle cx="112" cy="284" r="20" />
+            <circle cx="286" cy="405" r="26" />
+            <circle cx="215" cy="213" r="14" />
+          </g>
+          <g clip-path="url(#large-moon-clip)" fill="none" stroke="#f7f8ff" stroke-opacity="0.23" stroke-width="5">
+            <circle cx="160" cy="138" r="42" />
+            <circle cx="319" cy="157" r="65" />
+            <circle cx="220" cy="330" r="73" />
+            <circle cx="365" cy="294" r="38" />
+          </g>
+          <circle cx="250" cy="250" r="225" fill="none" stroke="#f7faff" stroke-opacity="0.65" stroke-width="3" />
+        </svg>
+      </div>
+      <h2 class="moon-title">THIS IS YOU BABE</h2>
+    </section>
+
+    <script>
+      const stage = document.querySelector("#button-stage");
+      const noButton = document.querySelector("#no-button");
+      const yesButton = document.querySelector("#yes-button");
+      const petals = document.querySelector("#petals");
+      const flowerScreen = document.querySelector(".flower-screen");
+      const flowerFollowup = document.querySelector(".flower-followup");
+      const giftScreen = document.querySelector(".gift-screen");
+      const wordScreen = document.querySelector("#word-screen");
+      const wordCloud = document.querySelector("#word-cloud");
+      const spaceScreen = document.querySelector("#space-screen");
+      const spaceStars = document.querySelector("#space-stars");
+      const translations = [
+        { lang: "en", text: "I love you" },
+        { lang: "es", text: "Te amo" },
+        { lang: "fr", text: "Je t’aime" },
+        { lang: "de", text: "Ich liebe dich" },
+        { lang: "it", text: "Ti amo" },
+        { lang: "pt", text: "Eu te amo" },
+        { lang: "nl", text: "Ik hou van jou" },
+        { lang: "sv", text: "Jag älskar dig" },
+        { lang: "no", text: "Jeg elsker deg" },
+        { lang: "da", text: "Jeg elsker dig" },
+        { lang: "fi", text: "Rakastan sinua" },
+        { lang: "pl", text: "Kocham cię" },
+        { lang: "cs", text: "Miluji tě" },
+        { lang: "ro", text: "Te iubesc" },
+        { lang: "el", text: "Σ’ αγαπώ" },
+        { lang: "ru", text: "Я тебя люблю" },
+        { lang: "uk", text: "Я тебе кохаю" },
+        { lang: "tr", text: "Seni seviyorum" },
+        { lang: "ar", text: "أحبك", dir: "rtl" },
+        { lang: "he", text: "אני אוהב/ת אותך", dir: "rtl" },
+        { lang: "hi", text: "मैं तुमसे प्यार करता/करती हूँ" },
+        { lang: "bn", text: "আমি তোমাকে ভালোবাসি" },
+        { lang: "zh", text: "我爱你" },
+        { lang: "ja", text: "愛してる" },
+        { lang: "ko", text: "사랑해" },
+        { lang: "th", text: "ฉันรักคุณ" },
+        { lang: "vi", text: "Anh yêu em" },
+        { lang: "id", text: "Aku cinta kamu" },
+        { lang: "ms", text: "Saya cintakan awak" },
+        { lang: "fil", text: "Mahal kita" },
+        { lang: "sw", text: "Nakupenda" },
+        { lang: "fa", text: "دوستت دارم", dir: "rtl" },
+        { lang: "hy", text: "Ես սիրում եմ քեզ" },
+        { lang: "ka", text: "მიყვარხარ" },
+        { lang: "kk", text: "Мен сені сүйемін" },
+        { lang: "haw", text: "Aloha wau iā ʻoe" },
+        { lang: "la", text: "Te amo" },
+        { lang: "ur", text: "میں تم سے محبت کرتا ہوں", dir: "rtl" },
+      ];
+      const missTranslations = [
+        { lang: "en", text: "I miss you" },
+        { lang: "es", text: "Te extraño" },
+        { lang: "fr", text: "Tu me manques" },
+        { lang: "de", text: "Ich vermisse dich" },
+        { lang: "it", text: "Mi manchi" },
+        { lang: "pt", text: "Sinto sua falta" },
+        { lang: "nl", text: "Ik mis je" },
+        { lang: "sv", text: "Jag saknar dig" },
+        { lang: "no", text: "Jeg savner deg" },
+        { lang: "da", text: "Jeg savner dig" },
+        { lang: "fi", text: "Kaipaan sinua" },
+        { lang: "pl", text: "Tęsknię za tobą" },
+        { lang: "cs", text: "Chybíš mi" },
+        { lang: "ro", text: "Mi-e dor de tine" },
+        { lang: "el", text: "Μου λείπεις" },
+        { lang: "ru", text: "Я скучаю по тебе" },
+        { lang: "uk", text: "Я сумую за тобою" },
+        { lang: "tr", text: "Seni özledim" },
+        { lang: "ar", text: "أفتقدك", dir: "rtl" },
+        { lang: "he", text: "אני מתגעגע/ת אליך", dir: "rtl" },
+        { lang: "hi", text: "मुझे तुम्हारी याद आती है" },
+        { lang: "bn", text: "তোমাকে খুব মনে পড়ে" },
+        { lang: "zh", text: "我想你" },
+        { lang: "ja", text: "会いたい" },
+        { lang: "ko", text: "보고 싶어" },
+        { lang: "th", text: "ฉันคิดถึงคุณ" },
+        { lang: "vi", text: "Anh nhớ em" },
+        { lang: "id", text: "Aku merindukanmu" },
+        { lang: "ms", text: "Saya rindu awak" },
+        { lang: "fil", text: "Miss na kita" },
+        { lang: "sw", text: "Ninakukosa" },
+        { lang: "fa", text: "دلم برات تنگ شده", dir: "rtl" },
+        { lang: "hy", text: "Կարոտում եմ քեզ" },
+        { lang: "ka", text: "მენატრები" },
+        { lang: "kk", text: "Мен сені сағындым" },
+        { lang: "haw", text: "Ke minamina nei au iā ʻoe" },
+        { lang: "la", text: "Desidero te" },
+        { lang: "ur", text: "مجھے تمہاری یاد آتی ہے", dir: "rtl" },
+      ];
+      const petalCount = 12;
+      const petalShape = "M 0 0 C -46 -38 -62 -139 0 -230 C 62 -139 46 -38 0 0 Z";
+      const petalColors = ["#8fe5ff", "#61c9ff", "#7bb5ff", "#91aaff"];
+
+      for (let index = 0; index < petalCount; index += 1) {
+        const petal = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        petal.setAttribute("transform", `translate(250 265) rotate(${index * (360 / petalCount)})`);
+        petal.style.setProperty("--petal-index", index);
+        petal.style.setProperty("--petal-color", petalColors[index % petalColors.length]);
+
+        const clip = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+        const clipPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const clipId = `petal-clip-${index}`;
+        clip.setAttribute("id", clipId);
+        clipPath.setAttribute("d", petalShape);
+        clip.append(clipPath);
+        petals.append(clip);
+
+        const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        outline.setAttribute("class", "petal-outline");
+        outline.setAttribute("d", petalShape);
+
+        const textGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        textGroup.setAttribute("clip-path", `url(#${clipId})`);
+
+        for (let row = 0; row < 13; row += 1) {
+          const translation = translations[(index * 13 + row) % translations.length];
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          const y = -25 - row * 15;
+          const progress = Math.abs(y) / 230;
+          const rowWidth = 126 * Math.pow(Math.sin(Math.PI * progress), 0.72);
+          const fontSize = Math.min(8.5, rowWidth / Math.max(translation.text.length * 0.55, 1));
+
+          text.setAttribute("class", "translation-line");
+          text.setAttribute("x", "0");
+          text.setAttribute("y", String(y));
+          text.setAttribute("text-anchor", "middle");
+          text.setAttribute("font-size", String(fontSize));
+          text.setAttribute("lang", translation.lang);
+          if (translation.dir) text.setAttribute("direction", translation.dir);
+          text.textContent = translation.text;
+          text.style.setProperty("--row-index", row);
+          textGroup.append(text);
+        }
+
+        petal.append(outline, textGroup);
+        petals.append(petal);
+      }
+
+      for (let index = 0; index < 120; index += 1) {
+        const star = document.createElement("span");
+        star.className = "space-star";
+        star.style.setProperty("--star-x", `${Math.random() * 100}%`);
+        star.style.setProperty("--star-y", `${Math.random() * 100}%`);
+        star.style.setProperty("--star-size", `${1 + Math.random() * 2.2}px`);
+        star.style.setProperty("--star-duration", `${1.2 + Math.random() * 2.8}s`);
+        star.style.setProperty("--star-delay", `${Math.random() * -3}s`);
+        spaceStars.append(star);
+      }
+
+      function showWordCloud(phrases, label) {
+        wordCloud.replaceChildren();
+        wordScreen.setAttribute("aria-label", label);
+
+        const colors = ["#55a9ff", "#83d4ff", "#5687ff", "#a3c7ff"];
+        for (let index = 0; index < 152; index += 1) {
+          const phrase = phrases[index % phrases.length];
+          const word = document.createElement("span");
+          const fontSize = Math.max(
+            9,
+            Math.min(20, (window.innerWidth * 0.88) / Math.max(phrase.text.length * 0.72, 1)),
+          );
+          const estimatedWidth = phrase.text.length * fontSize * 0.65;
+          const maxLeft = Math.max(0, ((window.innerWidth - estimatedWidth - 12) / window.innerWidth) * 100);
+
+          word.className = "floating-phrase";
+          word.setAttribute("lang", phrase.lang);
+          if (phrase.dir) word.setAttribute("dir", phrase.dir);
+          word.textContent = phrase.text;
+          word.style.left = `${Math.random() * maxLeft}%`;
+          word.style.top = `${Math.random() * 96}%`;
+          word.style.fontSize = `${fontSize}px`;
+          word.style.setProperty("--phrase-color", colors[index % colors.length]);
+          word.style.setProperty("--phrase-angle", `${Math.random() * 18 - 9}deg`);
+          word.style.setProperty("--phrase-dx", `${Math.random() * 8 - 4}vw`);
+          word.style.setProperty("--phrase-dy", `${Math.random() * 8 - 4}vh`);
+          word.style.setProperty("--drift-duration", `${2.8 + Math.random() * 4.5}s`);
+          word.style.setProperty("--blink-duration", `${1.1 + Math.random() * 2.4}s`);
+          word.style.setProperty("--phrase-delay", `${Math.random() * -4}s`);
+          wordCloud.append(word);
+        }
+      }
+
+      function moveNoButton(event) {
+        const stageBounds = stage.getBoundingClientRect();
+        const buttonBounds = noButton.getBoundingClientRect();
+        const yesBounds = yesButton.getBoundingClientRect();
+        const maxX = Math.max(0, stageBounds.width - buttonBounds.width);
+        const maxY = Math.max(0, stageBounds.height - buttonBounds.height);
+        const pointerX = event?.clientX ?? -1000;
+        const pointerY = event?.clientY ?? -1000;
+        let destination = { x: 0, y: 0 };
+        let bestDistance = -1;
+
+        for (let attempt = 0; attempt < 30; attempt += 1) {
+          const x = Math.random() * maxX;
+          const y = Math.random() * maxY;
+          const centerX = stageBounds.left + x + buttonBounds.width / 2;
+          const centerY = stageBounds.top + y + buttonBounds.height / 2;
+          const pointerDistance = Math.hypot(centerX - pointerX, centerY - pointerY);
+          const yesX = stageBounds.left + x;
+          const yesY = stageBounds.top + y;
+          const overlapsYes =
+            yesX < yesBounds.right - 8 &&
+            yesX + buttonBounds.width > yesBounds.left + 8 &&
+            yesY < yesBounds.bottom - 8 &&
+            yesY + buttonBounds.height > yesBounds.top + 8;
+
+          if (!overlapsYes && pointerDistance > bestDistance) {
+            destination = { x, y };
+            bestDistance = pointerDistance;
+          }
+        }
+
+        noButton.style.left = `${destination.x}px`;
+        noButton.style.top = `${destination.y}px`;
+      }
+
+      noButton.addEventListener("pointerenter", moveNoButton);
+      noButton.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        moveNoButton(event);
+      });
+      noButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        moveNoButton(event);
+      });
+
+      yesButton.addEventListener("click", () => {
+        document.body.classList.add("show-flower");
+        flowerScreen.setAttribute("aria-hidden", "false");
+        window.setTimeout(() => {
+          document.body.classList.add("flower-question-ready");
+          flowerFollowup.setAttribute("aria-hidden", "false");
+        }, 5000);
+      });
+
+      document.querySelector("#next-button").addEventListener("click", () => {
+        document.body.classList.add("show-gifts");
+        flowerScreen.setAttribute("aria-hidden", "true");
+        flowerFollowup.setAttribute("aria-hidden", "true");
+        giftScreen.setAttribute("aria-hidden", "false");
+      });
+
+      document.querySelectorAll(".gift-choice").forEach((button) => {
+        button.addEventListener("click", () => {
+          const gift = button.dataset.message;
+          giftScreen.setAttribute("aria-hidden", "true");
+
+          if (gift === "moon") {
+            document.body.classList.add("show-space");
+            spaceScreen.setAttribute("aria-hidden", "false");
+            return;
+          }
+
+          const isLove = gift === "love";
+          showWordCloud(
+            isLove ? translations : missTranslations,
+            isLove ? "I love you in many languages" : "I miss you in many languages",
+          );
+          document.body.classList.add("show-words");
+          wordScreen.setAttribute("aria-hidden", "false");
+        });
+      });
+    </script>
+  </body>
+</html>
