@@ -378,6 +378,145 @@
         transition: opacity 700ms ease;
       }
 
+      .video-screen {
+        position: fixed;
+        z-index: 6;
+        inset: 0;
+        overflow: hidden;
+        background: #000;
+        color: white;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 500ms ease;
+      }
+
+      .gift-video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        object-fit: cover;
+      }
+
+      .video-actions {
+        position: absolute;
+        z-index: 1;
+        right: 16px;
+        bottom: clamp(58px, 10vh, 92px);
+        left: 16px;
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        pointer-events: none;
+      }
+
+      .video-action {
+        min-width: 116px;
+        padding: 11px 20px;
+        border: 1px solid rgb(255 255 255 / 48%);
+        border-radius: 999px;
+        background: rgb(20 20 30 / 76%);
+        color: white;
+        cursor: pointer;
+        font-weight: 700;
+        pointer-events: auto;
+        backdrop-filter: blur(8px);
+      }
+
+      .video-action:hover {
+        background: rgb(58 48 70 / 90%);
+      }
+
+      .video-status {
+        position: absolute;
+        top: 18px;
+        left: 50%;
+        width: min(calc(100% - 32px), 520px);
+        margin: 0;
+        padding: 10px 16px;
+        border-radius: 12px;
+        background: rgb(0 0 0 / 74%);
+        color: #fff;
+        text-align: center;
+        transform: translateX(-50%);
+      }
+
+      .video-status:empty {
+        display: none;
+      }
+
+      .intro-screen {
+        position: fixed;
+        z-index: 7;
+        inset: 0;
+        display: grid;
+        overflow: hidden;
+        background: #000;
+        color: #fff;
+        opacity: 0;
+        pointer-events: none;
+        place-items: center;
+        transition: opacity 500ms ease;
+      }
+
+      .intro-content {
+        display: grid;
+        width: min(calc(100% - 40px), 900px);
+        gap: clamp(20px, 5vh, 44px);
+        text-align: center;
+      }
+
+      .intro-line {
+        min-height: 1.5em;
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.6rem, 5vw, 3.2rem);
+        line-height: 1.4;
+        text-wrap: pretty;
+      }
+
+      .intro-line.is-typing::after {
+        display: inline-block;
+        height: 1em;
+        margin-left: 0.12em;
+        border-right: 2px solid currentColor;
+        content: "";
+        vertical-align: -0.12em;
+        animation: text-cursor 850ms steps(2, start) infinite;
+      }
+
+      .intro-next {
+        justify-self: center;
+        margin-top: 10px;
+      }
+
+      .flower-rain {
+        position: fixed;
+        z-index: 8;
+        inset: 0;
+        overflow: hidden;
+        background: rgb(5 2 12 / 90%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 250ms ease;
+      }
+
+      .flower-rain-active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .rain-flower {
+        position: absolute;
+        top: -12vh;
+        left: var(--rain-x);
+        color: var(--rain-color);
+        font-size: var(--rain-size);
+        line-height: 1;
+        text-shadow: 0 0 14px currentColor;
+        animation: flower-rain-fall var(--rain-duration) linear var(--rain-delay) both;
+      }
+
       .gift-screen {
         display: grid;
         background:
@@ -412,7 +551,7 @@
 
       .gift-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: clamp(10px, 3vw, 22px);
       }
 
@@ -428,12 +567,16 @@
         transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
       }
 
-      .gift-choice:hover,
-      .gift-choice:focus-visible {
+      .gift-choice:hover:not(:disabled),
+      .gift-choice:focus-visible:not(:disabled) {
         border-color: rgb(255 190 221 / 65%);
         background: linear-gradient(160deg, rgb(255 255 255 / 14%), rgb(255 255 255 / 5%));
         outline: none;
         transform: translateY(-8px);
+      }
+
+      .gift-choice:disabled {
+        cursor: not-allowed;
       }
 
       .gift-art {
@@ -446,7 +589,7 @@
         transition: transform 220ms ease;
       }
 
-      .gift-choice:hover .gift-art {
+      .gift-choice:hover:not(:disabled) .gift-art {
         transform: rotate(-4deg) scale(1.08);
       }
 
@@ -531,11 +674,175 @@
         --gift-ribbon: #fff0ae;
       }
 
+      .gift-choice:nth-child(4) {
+        --gift-light: #7ed9e8;
+        --gift-dark: #3f73c9;
+        --gift-ribbon: #ffe4a0;
+      }
+
       .gift-label {
         display: block;
         margin-top: 16px;
         font-family: Georgia, "Times New Roman", serif;
         font-size: clamp(0.95rem, 2.4vw, 1.2rem);
+      }
+
+      .panda-walker {
+        position: fixed;
+        z-index: 4;
+        bottom: 10px;
+        left: 12px;
+        display: grid;
+        width: 108px;
+        height: 118px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        animation: panda-walk 13s ease-in-out infinite alternate;
+        transition: opacity 350ms ease, visibility 350ms ease;
+      }
+
+      .panda-art {
+        align-self: end;
+        width: 108px;
+        height: 108px;
+        overflow: visible;
+      }
+
+      .panda-body {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: panda-bob 420ms ease-in-out infinite alternate;
+      }
+
+      .panda-leg {
+        transform-box: fill-box;
+        transform-origin: center top;
+        animation: panda-step 360ms ease-in-out infinite alternate;
+      }
+
+      .panda-leg-back,
+      .panda-arm-back {
+        animation-delay: 180ms;
+      }
+
+      .panda-arm {
+        transform-box: fill-box;
+        transform-origin: center top;
+        animation: panda-step 420ms ease-in-out infinite alternate-reverse;
+      }
+
+      .panda-speech {
+        position: absolute;
+        bottom: 106px;
+        left: 50%;
+        padding: 9px 15px;
+        border: 1px solid rgb(255 255 255 / 75%);
+        border-radius: 18px 18px 18px 4px;
+        background: #fff;
+        box-shadow: 0 6px 20px rgb(38 17 48 / 20%);
+        color: #c13b70;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translate(-50%, 6px) scale(0.92);
+        transition: opacity 180ms ease, transform 180ms ease;
+      }
+
+      .panda-walker:hover .panda-speech,
+      .panda-walker:focus-visible .panda-speech {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
+
+      .panda-walker:hover,
+      .panda-walker:focus-visible {
+        animation-play-state: paused;
+      }
+
+      .panda-walker:focus-visible {
+        border-radius: 16px;
+        outline: 2px solid #ffd6e8;
+        outline-offset: 2px;
+      }
+
+      .corner-panda {
+        position: fixed;
+        z-index: 6;
+        top: -38px;
+        left: 12px;
+        display: grid;
+        width: 112px;
+        height: 126px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        opacity: 0;
+        transform: translateY(-24px);
+        transition: left 350ms ease, right 350ms ease, opacity 250ms ease, transform 350ms ease;
+        visibility: hidden;
+      }
+
+      .corner-panda[data-corner="right"] {
+        right: auto;
+        left: calc(100% - 124px);
+      }
+
+      .corner-panda-art {
+        align-self: start;
+        width: 112px;
+        height: 112px;
+        overflow: visible;
+        filter: drop-shadow(0 5px 8px rgb(0 0 0 / 22%));
+      }
+
+      .corner-panda-speech {
+        position: absolute;
+        top: 78px;
+        left: 94px;
+        width: max-content;
+        max-width: min(220px, 60vw);
+        padding: 9px 13px;
+        border: 1px solid rgb(255 255 255 / 82%);
+        border-radius: 14px 14px 14px 4px;
+        background: #fff;
+        box-shadow: 0 5px 18px rgb(20 12 28 / 24%);
+        color: #bd3b73;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-align: left;
+        white-space: normal;
+      }
+
+      .corner-panda[data-corner="right"] .corner-panda-speech {
+        right: 94px;
+        left: auto;
+        border-radius: 14px 14px 4px 14px;
+      }
+
+      .corner-panda:focus-visible {
+        outline: 3px solid #ffd6e8;
+        outline-offset: 2px;
+      }
+
+      .show-gifts .corner-panda {
+        opacity: 1;
+        transform: translateY(0);
+        visibility: visible;
+      }
+
+      .show-gifts .panda-walker {
+        opacity: 1;
+        pointer-events: auto;
+        visibility: visible;
       }
 
       .word-screen {
@@ -713,6 +1020,33 @@
         pointer-events: auto;
       }
 
+      .show-video .flower-screen,
+      .show-video .gift-screen,
+      .show-video .word-screen,
+      .show-video .space-screen {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .show-video .video-screen {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .show-intro .flower-screen,
+      .show-intro .gift-screen,
+      .show-intro .word-screen,
+      .show-intro .space-screen,
+      .show-intro .video-screen {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .show-intro .intro-screen {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
       @keyframes float {
         0%, 100% { translate: 0 0; }
         50% { translate: 0 -14px; }
@@ -733,6 +1067,10 @@
       @keyframes appear {
         from { opacity: 0; }
         to { opacity: 1; }
+      }
+
+      @keyframes text-cursor {
+        to { visibility: hidden; }
       }
 
       @keyframes bloom-center {
@@ -758,6 +1096,26 @@
       @keyframes star-twinkle {
         from { opacity: 0.25; transform: scale(0.65); }
         to { opacity: 1; transform: scale(1.25); }
+      }
+
+      @keyframes panda-walk {
+        from { left: 12px; }
+        to { left: max(12px, calc(100vw - 120px)); }
+      }
+
+      @keyframes panda-bob {
+        from { transform: translateY(0) rotate(-2deg); }
+        to { transform: translateY(-3px) rotate(2deg); }
+      }
+
+      @keyframes panda-step {
+        from { transform: rotate(-20deg); }
+        to { transform: rotate(20deg); }
+      }
+
+      @keyframes flower-rain-fall {
+        from { transform: translateY(-12vh) rotate(0deg); }
+        to { transform: translateY(120vh) rotate(540deg); }
       }
 
       @keyframes earth-zoom-out {
@@ -804,6 +1162,11 @@
 
         .gift-content {
           width: calc(100% - 24px);
+          transform: translateY(-48px);
+        }
+
+        .gift-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
         .gift-choice {
@@ -889,6 +1252,14 @@
       </div>
     </section>
 
+    <section class="intro-screen" id="intro-screen" aria-label="A little message for you" aria-hidden="true">
+      <div class="intro-content">
+        <p class="intro-line" id="intro-line-one"></p>
+        <p class="intro-line" id="intro-line-two"></p>
+        <button class="next-button intro-next" id="intro-next" type="button" hidden>CONTINUE</button>
+      </div>
+    </section>
+
     <section class="gift-screen" aria-label="Choose a love-themed gift" aria-hidden="true">
       <div class="gift-content">
         <p class="gift-eyebrow">A little something for you</p>
@@ -921,8 +1292,66 @@
             </span>
             <span class="gift-label">A little surprise</span>
           </button>
+          <button class="gift-choice" type="button" data-message="video" aria-label="Watch your video surprise">
+            <span class="gift-art" aria-hidden="true">
+              <span class="gift-bow"></span>
+              <span class="gift-lid"></span>
+              <span class="gift-box"></span>
+              <span class="gift-ribbon"></span>
+            </span>
+            <span class="gift-label">A video for you</span>
+          </button>
         </div>
       </div>
+      <button class="panda-walker" type="button" aria-label="Panda says I love you">
+        <span class="panda-speech" aria-hidden="true">I love you ♡</span>
+        <svg class="panda-art" viewBox="0 0 120 120" role="img" aria-label="A little walking panda">
+          <ellipse cx="60" cy="111" rx="31" ry="5" fill="rgb(0 0 0 / 18%)" />
+          <g class="panda-leg panda-leg-back">
+            <ellipse cx="47" cy="91" rx="11" ry="17" fill="#22202b" />
+            <ellipse cx="44" cy="105" rx="14" ry="7" fill="#17151d" />
+          </g>
+          <g class="panda-leg panda-leg-front">
+            <ellipse cx="75" cy="91" rx="11" ry="17" fill="#22202b" />
+            <ellipse cx="78" cy="105" rx="14" ry="7" fill="#17151d" />
+          </g>
+          <g class="panda-body">
+            <path class="panda-arm panda-arm-back" d="M40 66 C27 68 25 81 35 89 L45 83Z" fill="#22202b" />
+            <path class="panda-arm panda-arm-front" d="M80 66 C94 68 96 81 85 89 L75 83Z" fill="#22202b" />
+            <ellipse cx="60" cy="78" rx="27" ry="25" fill="#fff" stroke="#e6e1e8" stroke-width="2" />
+            <path d="M53 78c4-5 10-5 14 0l-2 12h-10z" fill="#ed7297" />
+            <circle cx="38" cy="27" r="13" fill="#24212b" />
+            <circle cx="82" cy="27" r="13" fill="#24212b" />
+            <circle cx="60" cy="49" r="31" fill="#fff" stroke="#e6e1e8" stroke-width="2" />
+            <ellipse cx="48" cy="46" rx="9" ry="12" fill="#28242f" transform="rotate(22 48 46)" />
+            <ellipse cx="72" cy="46" rx="9" ry="12" fill="#28242f" transform="rotate(-22 72 46)" />
+            <circle cx="49" cy="46" r="3" fill="#fff" />
+            <circle cx="71" cy="46" r="3" fill="#fff" />
+            <ellipse cx="60" cy="56" rx="5" ry="3.5" fill="#29252e" />
+            <path d="M60 59v4m0 0c-3 4-7 4-9 1m9-1c3 4 7 4 9 1" fill="none" stroke="#29252e" stroke-linecap="round" stroke-width="1.8" />
+            <circle cx="40" cy="58" r="4" fill="#f7b6c9" opacity="0.75" />
+            <circle cx="80" cy="58" r="4" fill="#f7b6c9" opacity="0.75" />
+          </g>
+        </svg>
+      </button>
+      <button class="corner-panda" id="corner-panda" type="button" data-corner="left" aria-label="Panda says catch me if you can">
+        <span class="corner-panda-speech" id="corner-panda-speech" aria-live="polite">Catch me if you can!</span>
+        <svg class="corner-panda-art" viewBox="0 0 120 120" role="img" aria-label="A panda peeking from the corner">
+          <circle cx="25" cy="30" r="18" fill="#24212b" />
+          <circle cx="95" cy="30" r="18" fill="#24212b" />
+          <circle cx="25" cy="30" r="8" fill="#e8a1b8" />
+          <circle cx="95" cy="30" r="8" fill="#e8a1b8" />
+          <circle cx="60" cy="61" r="47" fill="#fff" stroke="#e6e1e8" stroke-width="3" />
+          <ellipse cx="43" cy="58" rx="12" ry="16" fill="#28242f" transform="rotate(22 43 58)" />
+          <ellipse cx="77" cy="58" rx="12" ry="16" fill="#28242f" transform="rotate(-22 77 58)" />
+          <circle cx="45" cy="57" r="4" fill="#fff" />
+          <circle cx="75" cy="57" r="4" fill="#fff" />
+          <ellipse cx="60" cy="73" rx="6" ry="4" fill="#29252e" />
+          <path d="M60 77v5m0 0c-4 5-9 5-12 1m12-1c4 5 9 5 12 1" fill="none" stroke="#29252e" stroke-linecap="round" stroke-width="2" />
+          <ellipse cx="32" cy="104" rx="17" ry="10" fill="#fff" stroke="#e6e1e8" stroke-width="2" />
+          <ellipse cx="88" cy="104" rx="17" ry="10" fill="#fff" stroke="#e6e1e8" stroke-width="2" />
+        </svg>
+      </button>
     </section>
 
     <section class="word-screen" id="word-screen" aria-label="Love in many languages" aria-hidden="true">
@@ -1013,6 +1442,19 @@
       <h2 class="moon-title">THIS IS YOU BABE</h2>
     </section>
 
+    <section class="video-screen" id="video-screen" aria-label="Your video surprise" aria-hidden="true">
+      <video class="gift-video" id="gift-video" controls playsinline preload="metadata" aria-label="Video surprise">
+        <source src="./YTSave.to_YouTube_Media_S_Hgign7m5s_send-this-to-your-girlfriend-without-context_001_1080p.mp4" type="video/mp4" />
+      </video>
+      <div class="video-actions">
+        <button class="video-action" id="stop-video" type="button">Stop</button>
+        <button class="video-action" id="rewatch-video" type="button">Rewatch</button>
+      </div>
+      <p class="video-status" id="video-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="flower-rain" id="flower-rain" aria-hidden="true"></div>
+
     <script>
       const stage = document.querySelector("#button-stage");
       const noButton = document.querySelector("#no-button");
@@ -1021,18 +1463,46 @@
       const questionScreen = document.querySelector(".question-screen");
       const flowerScreen = document.querySelector(".flower-screen");
       const flowerFollowup = document.querySelector(".flower-followup");
+      const introScreen = document.querySelector("#intro-screen");
+      const introLineOne = document.querySelector("#intro-line-one");
+      const introLineTwo = document.querySelector("#intro-line-two");
+      const introNext = document.querySelector("#intro-next");
+      const introLines = [
+        {
+          element: introLineOne,
+          characters: Array.from("you have returned once again 😋😏?"),
+        },
+        {
+          element: introLineTwo,
+          characters: Array.from("i will never grow tired of you sweety 🤭🤭"),
+        },
+      ];
       const giftScreen = document.querySelector(".gift-screen");
       const wordScreen = document.querySelector("#word-screen");
       const wordCloud = document.querySelector("#word-cloud");
       const spaceScreen = document.querySelector("#space-screen");
       const spaceStars = document.querySelector("#space-stars");
-      const pageClasses = ["show-flower", "flower-question-ready", "show-gifts", "show-words", "show-space"];
-      const validScreens = new Set(["question", "flower", "gifts", "love", "miss", "moon"]);
+      const videoScreen = document.querySelector("#video-screen");
+      const giftVideo = document.querySelector("#gift-video");
+      const videoStatus = document.querySelector("#video-status");
+      const cornerPanda = document.querySelector("#corner-panda");
+      const cornerPandaSpeech = document.querySelector("#corner-panda-speech");
+      const flowerRain = document.querySelector("#flower-rain");
+      const pageClasses = ["show-flower", "flower-question-ready", "show-intro", "show-gifts", "show-words", "show-space", "show-video"];
+      const validScreens = new Set(["question", "flower", "intro", "gifts", "love", "miss", "moon", "video"]);
       let currentScreen = "question";
       let flowerQuestionTimer = null;
       let flowerQuestionStartedAt = null;
       let flowerQuestionRemaining = 5000;
       let flowerQuestionReady = false;
+      let introTypingTimer = null;
+      let cornerPandaMoves = 0;
+      let cornerPandaMoveLimit = 3;
+      let cornerPandaFrozen = false;
+      let cornerPandaCaught = false;
+      let cornerPandaMoveAvailableAt = 0;
+      let cornerPandaCatchTimer = null;
+      let flowerRainTimer = null;
       const translations = [
         { lang: "en", text: "I love you" },
         { lang: "es", text: "Te amo" },
@@ -1236,8 +1706,151 @@
         }, flowerQuestionRemaining);
       }
 
+      function stopIntroTyping() {
+        if (introTypingTimer !== null) window.clearTimeout(introTypingTimer);
+        introTypingTimer = null;
+      }
+
+      function typeIntroLine(lineIndex, characterIndex = 0) {
+        if (lineIndex >= introLines.length) {
+          introTypingTimer = null;
+          introNext.hidden = false;
+          return;
+        }
+
+        const line = introLines[lineIndex];
+        line.element.classList.add("is-typing");
+        line.element.textContent = line.characters.slice(0, characterIndex + 1).join("");
+
+        if (characterIndex + 1 < line.characters.length) {
+          introTypingTimer = window.setTimeout(() => {
+            typeIntroLine(lineIndex, characterIndex + 1);
+          }, 55);
+          return;
+        }
+
+        line.element.classList.remove("is-typing");
+        introTypingTimer = window.setTimeout(() => {
+          typeIntroLine(lineIndex + 1);
+        }, lineIndex + 1 < introLines.length ? 500 : 0);
+      }
+
+      function startIntroTyping() {
+        stopIntroTyping();
+        introLineOne.textContent = "";
+        introLineTwo.textContent = "";
+        introNext.hidden = true;
+        typeIntroLine(0);
+      }
+
+      function setCornerPandaCorner(corner) {
+        cornerPanda.dataset.corner = corner;
+      }
+
+      function resetCornerPanda() {
+        if (cornerPandaCatchTimer !== null) window.clearTimeout(cornerPandaCatchTimer);
+        if (flowerRainTimer !== null) window.clearTimeout(flowerRainTimer);
+        cornerPandaCatchTimer = null;
+        flowerRainTimer = null;
+        flowerRain.classList.remove("flower-rain-active");
+        flowerRain.replaceChildren();
+        flowerRain.setAttribute("aria-hidden", "true");
+        cornerPandaMoves = 0;
+        cornerPandaMoveLimit = 3 + Math.floor(Math.random() * 2);
+        cornerPandaFrozen = false;
+        cornerPandaCaught = false;
+        cornerPandaMoveAvailableAt = 0;
+        cornerPanda.disabled = false;
+        cornerPanda.setAttribute("aria-label", "Panda says catch me if you can");
+        cornerPandaSpeech.textContent = "Catch me if you can!";
+        setCornerPandaCorner("left");
+      }
+
+      function stopCornerPanda() {
+        if (cornerPandaCatchTimer !== null) window.clearTimeout(cornerPandaCatchTimer);
+        if (flowerRainTimer !== null) window.clearTimeout(flowerRainTimer);
+        cornerPandaCatchTimer = null;
+        flowerRainTimer = null;
+        flowerRain.classList.remove("flower-rain-active");
+        flowerRain.replaceChildren();
+        flowerRain.setAttribute("aria-hidden", "true");
+        cornerPandaCaught = false;
+        cornerPanda.disabled = false;
+      }
+
+      function startFlowerRain() {
+        const colors = ["#49a8ff", "#ff79b8", "#ff536b"];
+        flowerRain.replaceChildren();
+
+        for (let index = 0; index < 110; index += 1) {
+          const flower = document.createElement("span");
+          flower.className = "rain-flower";
+          flower.textContent = "✿";
+          flower.style.setProperty("--rain-x", `${Math.random() * 100}%`);
+          flower.style.setProperty("--rain-color", colors[index % colors.length]);
+          flower.style.setProperty("--rain-size", `${18 + Math.random() * 28}px`);
+          flower.style.setProperty("--rain-delay", `${Math.random() * 0.6}s`);
+          flower.style.setProperty("--rain-duration", `${3.8 + Math.random() * 1.2}s`);
+          flowerRain.append(flower);
+        }
+
+        flowerRain.setAttribute("aria-hidden", "false");
+        flowerRain.classList.add("flower-rain-active");
+        flowerRainTimer = window.setTimeout(() => {
+          flowerRainTimer = null;
+          flowerRain.classList.remove("flower-rain-active");
+          flowerRain.replaceChildren();
+          flowerRain.setAttribute("aria-hidden", "true");
+          resetCornerPanda();
+        }, 5000);
+      }
+
+      function catchCornerPanda() {
+        if (currentScreen !== "gifts" || cornerPandaCaught) return;
+        cornerPandaCaught = true;
+        cornerPanda.disabled = true;
+        cornerPanda.setAttribute("aria-label", "Ohhhhh, you just caught me! I'm your prize!");
+        cornerPandaSpeech.textContent = "Ohhhhh, you just caught me! I'm your prize!";
+        cornerPandaCatchTimer = window.setTimeout(() => {
+          cornerPandaCatchTimer = null;
+          if (currentScreen === "gifts") startFlowerRain();
+        }, 1400);
+      }
+
+      function handleCornerPandaPointerMove(event) {
+        if (
+          currentScreen !== "gifts" ||
+          cornerPandaFrozen ||
+          cornerPandaCaught ||
+          (event.pointerType && event.pointerType !== "mouse") ||
+          Date.now() < cornerPandaMoveAvailableAt
+        ) {
+          return;
+        }
+
+        const pandaX = cornerPanda.dataset.corner === "left" ? 68 : window.innerWidth - 68;
+        if (Math.hypot(event.clientX - pandaX, event.clientY - 42) > 110) return;
+
+        cornerPandaMoveAvailableAt = Date.now() + 650;
+        cornerPandaMoves += 1;
+        setCornerPandaCorner(cornerPanda.dataset.corner === "left" ? "right" : "left");
+
+        if (cornerPandaMoves >= cornerPandaMoveLimit) {
+          cornerPandaFrozen = true;
+          cornerPanda.setAttribute("aria-label", "Panda waiting to be caught");
+          cornerPandaSpeech.textContent = "Haaa, you get tired!";
+        } else {
+          cornerPandaSpeech.textContent = "Catch me if you can!";
+        }
+      }
+
       function renderScreen(screen) {
+        const previousScreen = currentScreen;
         if (currentScreen === "flower" && screen !== "flower") pauseFlowerQuestionTimer();
+        if (previousScreen === "intro" && screen !== "intro") stopIntroTyping();
+        if (previousScreen === "video" && screen !== "video") giftVideo.pause();
+        if (previousScreen === "gifts" && screen !== "gifts") stopCornerPanda();
+        if (screen === "gifts" && previousScreen !== "gifts") resetCornerPanda();
         currentScreen = screen;
         document.body.classList.remove(...pageClasses);
         void document.body.offsetWidth;
@@ -1248,9 +1861,11 @@
           "aria-hidden",
           String(screen !== "flower" || !flowerQuestionReady),
         );
+        introScreen.setAttribute("aria-hidden", String(screen !== "intro"));
         giftScreen.setAttribute("aria-hidden", String(screen !== "gifts"));
         wordScreen.setAttribute("aria-hidden", String(screen !== "love" && screen !== "miss"));
         spaceScreen.setAttribute("aria-hidden", String(screen !== "moon"));
+        videoScreen.setAttribute("aria-hidden", String(screen !== "video"));
 
         if (screen !== "question") document.body.classList.add("show-flower");
 
@@ -1260,13 +1875,32 @@
           } else {
             startFlowerQuestionTimer();
           }
+        } else if (screen === "intro") {
+          document.body.classList.add("show-intro");
+          if (previousScreen !== "intro") startIntroTyping();
         } else if (screen === "gifts") {
           document.body.classList.add("show-gifts");
         } else if (screen === "love" || screen === "miss") {
           document.body.classList.add("show-words");
         } else if (screen === "moon") {
           document.body.classList.add("show-space");
+        } else if (screen === "video") {
+          document.body.classList.add("show-video");
+          if (previousScreen !== "video") playGiftVideo();
         }
+      }
+
+      function playGiftVideo() {
+        videoStatus.textContent = "";
+        giftVideo.play().catch(() => {
+          videoStatus.textContent = "The video could not start. Use the video controls or choose Rewatch.";
+        });
+      }
+
+      function rewatchGiftVideo() {
+        videoStatus.textContent = "";
+        if (giftVideo.readyState > 0) giftVideo.currentTime = 0;
+        playGiftVideo();
       }
 
       function navigateTo(screen, extraState = {}) {
@@ -1328,7 +1962,11 @@
       });
 
       document.querySelector("#next-button").addEventListener("click", () => {
-        if (currentScreen === "flower" && flowerQuestionReady) navigateTo("gifts");
+        if (currentScreen === "flower" && flowerQuestionReady) navigateTo("intro");
+      });
+
+      introNext.addEventListener("click", () => {
+        if (currentScreen === "intro" && !introNext.hidden) navigateTo("gifts");
       });
 
       document.querySelectorAll(".gift-choice").forEach((button) => {
@@ -1336,6 +1974,11 @@
           const gift = button.dataset.message;
           if (currentScreen !== "gifts") return;
 
+          if (gift === "video") {
+            if (giftVideo.readyState > 0) giftVideo.currentTime = 0;
+            navigateTo("video");
+            return;
+          }
           if (gift === "moon") {
             navigateTo("moon");
             return;
@@ -1347,6 +1990,20 @@
           );
           navigateTo(isLove ? "love" : "miss");
         });
+      });
+
+      cornerPanda.addEventListener("click", catchCornerPanda);
+      document.addEventListener("pointermove", handleCornerPandaPointerMove);
+
+      document.querySelector("#stop-video").addEventListener("click", () => {
+        giftVideo.pause();
+        if (giftVideo.readyState > 0) giftVideo.currentTime = 0;
+        videoStatus.textContent = "";
+      });
+
+      document.querySelector("#rewatch-video").addEventListener("click", rewatchGiftVideo);
+      giftVideo.addEventListener("error", () => {
+        videoStatus.textContent = "The video file could not be loaded. Check that it is beside index.html.";
       });
 
       window.addEventListener("popstate", (event) => {
