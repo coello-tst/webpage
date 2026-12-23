@@ -1018,6 +1018,7 @@
       const noButton = document.querySelector("#no-button");
       const yesButton = document.querySelector("#yes-button");
       const petals = document.querySelector("#petals");
+      const questionScreen = document.querySelector(".question-screen");
       const flowerScreen = document.querySelector(".flower-screen");
       const flowerFollowup = document.querySelector(".flower-followup");
       const giftScreen = document.querySelector(".gift-screen");
@@ -1025,6 +1026,13 @@
       const wordCloud = document.querySelector("#word-cloud");
       const spaceScreen = document.querySelector("#space-screen");
       const spaceStars = document.querySelector("#space-stars");
+      const pageClasses = ["show-flower", "flower-question-ready", "show-gifts", "show-words", "show-space"];
+      const validScreens = new Set(["question", "flower", "gifts", "love", "miss", "moon"]);
+      let currentScreen = "question";
+      let flowerQuestionTimer = null;
+      let flowerQuestionStartedAt = null;
+      let flowerQuestionRemaining = 5000;
+      let flowerQuestionReady = false;
       const translations = [
         { lang: "en", text: "I love you" },
         { lang: "es", text: "Te amo" },
@@ -1198,6 +1206,78 @@
         }
       }
 
+      function pauseFlowerQuestionTimer() {
+        if (flowerQuestionTimer !== null) {
+          window.clearTimeout(flowerQuestionTimer);
+          flowerQuestionTimer = null;
+        }
+
+        if (flowerQuestionStartedAt !== null) {
+          flowerQuestionRemaining = Math.max(
+            0,
+            flowerQuestionRemaining - (Date.now() - flowerQuestionStartedAt),
+          );
+          flowerQuestionStartedAt = null;
+        }
+
+        if (flowerQuestionRemaining === 0) flowerQuestionReady = true;
+      }
+
+      function startFlowerQuestionTimer() {
+        if (flowerQuestionReady || flowerQuestionTimer !== null) return;
+
+        flowerQuestionStartedAt = Date.now();
+        flowerQuestionTimer = window.setTimeout(() => {
+          flowerQuestionTimer = null;
+          flowerQuestionStartedAt = null;
+          flowerQuestionRemaining = 0;
+          flowerQuestionReady = true;
+          if (currentScreen === "flower") renderScreen("flower");
+        }, flowerQuestionRemaining);
+      }
+
+      function renderScreen(screen) {
+        if (currentScreen === "flower" && screen !== "flower") pauseFlowerQuestionTimer();
+        currentScreen = screen;
+        document.body.classList.remove(...pageClasses);
+        void document.body.offsetWidth;
+
+        questionScreen.setAttribute("aria-hidden", String(screen !== "question"));
+        flowerScreen.setAttribute("aria-hidden", String(screen !== "flower"));
+        flowerFollowup.setAttribute(
+          "aria-hidden",
+          String(screen !== "flower" || !flowerQuestionReady),
+        );
+        giftScreen.setAttribute("aria-hidden", String(screen !== "gifts"));
+        wordScreen.setAttribute("aria-hidden", String(screen !== "love" && screen !== "miss"));
+        spaceScreen.setAttribute("aria-hidden", String(screen !== "moon"));
+
+        if (screen !== "question") document.body.classList.add("show-flower");
+
+        if (screen === "flower") {
+          if (flowerQuestionReady) {
+            document.body.classList.add("flower-question-ready");
+          } else {
+            startFlowerQuestionTimer();
+          }
+        } else if (screen === "gifts") {
+          document.body.classList.add("show-gifts");
+        } else if (screen === "love" || screen === "miss") {
+          document.body.classList.add("show-words");
+        } else if (screen === "moon") {
+          document.body.classList.add("show-space");
+        }
+      }
+
+      function navigateTo(screen, extraState = {}) {
+        window.history.pushState(
+          { ...window.history.state, ...extraState, lovePage: screen },
+          "",
+          window.location.href,
+        );
+        renderScreen(screen);
+      }
+
       function moveNoButton(event) {
         const stageBounds = stage.getBoundingClientRect();
         const buttonBounds = noButton.getBoundingClientRect();
@@ -1244,41 +1324,51 @@
       });
 
       yesButton.addEventListener("click", () => {
-        document.body.classList.add("show-flower");
-        flowerScreen.setAttribute("aria-hidden", "false");
-        window.setTimeout(() => {
-          document.body.classList.add("flower-question-ready");
-          flowerFollowup.setAttribute("aria-hidden", "false");
-        }, 5000);
+        if (currentScreen === "question") navigateTo("flower");
       });
 
       document.querySelector("#next-button").addEventListener("click", () => {
-        document.body.classList.add("show-gifts");
-        flowerScreen.setAttribute("aria-hidden", "true");
-        flowerFollowup.setAttribute("aria-hidden", "true");
-        giftScreen.setAttribute("aria-hidden", "false");
+        if (currentScreen === "flower" && flowerQuestionReady) navigateTo("gifts");
       });
 
       document.querySelectorAll(".gift-choice").forEach((button) => {
         button.addEventListener("click", () => {
           const gift = button.dataset.message;
-          giftScreen.setAttribute("aria-hidden", "true");
+          if (currentScreen !== "gifts") return;
 
           if (gift === "moon") {
-            document.body.classList.add("show-space");
-            spaceScreen.setAttribute("aria-hidden", "false");
+            navigateTo("moon");
             return;
           }
-
           const isLove = gift === "love";
           showWordCloud(
             isLove ? translations : missTranslations,
             isLove ? "I love you in many languages" : "I miss you in many languages",
           );
-          document.body.classList.add("show-words");
-          wordScreen.setAttribute("aria-hidden", "false");
+          navigateTo(isLove ? "love" : "miss");
         });
       });
+
+      window.addEventListener("popstate", (event) => {
+        const screen = validScreens.has(event.state?.lovePage) ? event.state.lovePage : "question";
+
+        if (screen === "love" || screen === "miss") {
+          const isLove = screen === "love";
+          showWordCloud(
+            isLove ? translations : missTranslations,
+            isLove ? "I love you in many languages" : "I miss you in many languages",
+          );
+        }
+
+        renderScreen(screen);
+      });
+
+      window.history.replaceState(
+        { ...window.history.state, lovePage: "question" },
+        "",
+        window.location.href,
+      );
+      renderScreen("question");
     </script>
   </body>
 </html>
