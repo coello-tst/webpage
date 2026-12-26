@@ -390,6 +390,43 @@
         transition: opacity 500ms ease;
       }
 
+      .rose-screen {
+        position: fixed;
+        z-index: 7;
+        inset: 0;
+        overflow: hidden;
+        background: #050104;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 500ms ease;
+      }
+
+      .rose-frame {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+
+      .rose-back {
+        position: absolute;
+        z-index: 2;
+        right: 14px;
+        bottom: 14px;
+        min-width: 116px;
+        padding: 11px 20px;
+        border: 1px solid rgb(255 255 255 / 48%);
+        border-radius: 999px;
+        background: rgb(20 20 30 / 76%);
+        color: white;
+        cursor: pointer;
+        font-weight: 700;
+        backdrop-filter: blur(8px);
+      }
+
+      .rose-back:hover {
+        background: rgb(58 48 70 / 90%);
+      }
+
       .gift-video {
         display: block;
         width: 100%;
@@ -551,7 +588,7 @@
 
       .gift-grid {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: clamp(10px, 3vw, 22px);
       }
 
@@ -678,6 +715,12 @@
         --gift-light: #7ed9e8;
         --gift-dark: #3f73c9;
         --gift-ribbon: #ffe4a0;
+      }
+
+      .gift-choice:nth-child(5) {
+        --gift-light: #f6b0c9;
+        --gift-dark: #9e315d;
+        --gift-ribbon: #d8efff;
       }
 
       .gift-label {
@@ -1033,11 +1076,22 @@
         pointer-events: auto;
       }
 
+      .show-rose .rose-screen {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .show-rose .gift-screen {
+        opacity: 0;
+        pointer-events: none;
+      }
+
       .show-intro .flower-screen,
       .show-intro .gift-screen,
       .show-intro .word-screen,
       .show-intro .space-screen,
-      .show-intro .video-screen {
+      .show-intro .video-screen,
+      .show-intro .rose-screen {
         opacity: 0;
         pointer-events: none;
       }
@@ -1301,6 +1355,15 @@
             </span>
             <span class="gift-label">A video for you</span>
           </button>
+          <button class="gift-choice" type="button" data-message="rose" aria-label="Open the ASCII rose bouquet gift">
+            <span class="gift-art" aria-hidden="true">
+              <span class="gift-bow"></span>
+              <span class="gift-lid"></span>
+              <span class="gift-box"></span>
+              <span class="gift-ribbon"></span>
+            </span>
+            <span class="gift-label">A rose bouquet</span>
+          </button>
         </div>
       </div>
       <button class="panda-walker" type="button" aria-label="Panda says I love you">
@@ -1453,6 +1516,11 @@
       <p class="video-status" id="video-status" role="status" aria-live="polite"></p>
     </section>
 
+    <section class="rose-screen" id="rose-screen" aria-label="Your ASCII rose bouquet" aria-hidden="true">
+      <iframe class="rose-frame" src="./rose-bouquet.html" title="ASCII rose bouquet"></iframe>
+      <button class="rose-back" id="rose-back" type="button">Back to gifts</button>
+    </section>
+
     <div class="flower-rain" id="flower-rain" aria-hidden="true"></div>
 
     <script>
@@ -1483,13 +1551,15 @@
       const spaceScreen = document.querySelector("#space-screen");
       const spaceStars = document.querySelector("#space-stars");
       const videoScreen = document.querySelector("#video-screen");
+      const roseScreen = document.querySelector("#rose-screen");
+      const roseBack = document.querySelector("#rose-back");
       const giftVideo = document.querySelector("#gift-video");
       const videoStatus = document.querySelector("#video-status");
       const cornerPanda = document.querySelector("#corner-panda");
       const cornerPandaSpeech = document.querySelector("#corner-panda-speech");
       const flowerRain = document.querySelector("#flower-rain");
-      const pageClasses = ["show-flower", "flower-question-ready", "show-intro", "show-gifts", "show-words", "show-space", "show-video"];
-      const validScreens = new Set(["question", "flower", "intro", "gifts", "love", "miss", "moon", "video"]);
+      const pageClasses = ["show-flower", "flower-question-ready", "show-intro", "show-gifts", "show-words", "show-space", "show-video", "show-rose"];
+      const validScreens = new Set(["question", "flower", "intro", "gifts", "love", "miss", "moon", "video", "rose"]);
       let currentScreen = "question";
       let flowerQuestionTimer = null;
       let flowerQuestionStartedAt = null;
@@ -1866,6 +1936,7 @@
         wordScreen.setAttribute("aria-hidden", String(screen !== "love" && screen !== "miss"));
         spaceScreen.setAttribute("aria-hidden", String(screen !== "moon"));
         videoScreen.setAttribute("aria-hidden", String(screen !== "video"));
+        roseScreen.setAttribute("aria-hidden", String(screen !== "rose"));
 
         if (screen !== "question") document.body.classList.add("show-flower");
 
@@ -1887,6 +1958,8 @@
         } else if (screen === "video") {
           document.body.classList.add("show-video");
           if (previousScreen !== "video") playGiftVideo();
+        } else if (screen === "rose") {
+          document.body.classList.add("show-rose");
         }
       }
 
@@ -1983,6 +2056,10 @@
             navigateTo("moon");
             return;
           }
+          if (gift === "rose") {
+            navigateTo("rose");
+            return;
+          }
           const isLove = gift === "love";
           showWordCloud(
             isLove ? translations : missTranslations,
@@ -1990,6 +2067,10 @@
           );
           navigateTo(isLove ? "love" : "miss");
         });
+      });
+
+      roseBack.addEventListener("click", () => {
+        if (currentScreen === "rose") navigateTo("gifts");
       });
 
       cornerPanda.addEventListener("click", catchCornerPanda);

@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASCII Rose Bouquet // For You</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050104;
+      color: #f8f2f5;
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      user-select: none;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Subtle dark frosted glass */
+    .glass {
+      background: rgba(14, 6, 12, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Whisper corner branding */
+    .brand {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      z-index: 10;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: rgba(255, 240, 248, 0.34);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: opacity 0.35s ease;
+    }
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff4f9e;
+      box-shadow: 0 0 10px #ff4f9e;
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    /* Tiny restore button when UI is hidden */
+    .restore-ui-btn {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 40;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(14, 6, 12, 0.65);
+      color: rgba(255, 255, 255, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.15s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .restore-ui-btn:hover {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.45);
+      transform: scale(1.06);
+    }
+
+    /* Bottom control dock */
+    .control-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      width: min(96vw, 680px);
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: opacity 0.38s ease, transform 0.35s ease;
+    }
+    .control-bar.hidden-ui {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(18px);
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: rgba(255, 245, 250, 0.82);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+    }
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+    .icon-btn.active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffd6e9;
+    }
+
+    /* Timeline scrubber */
+    .scrubber-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 72px;
+      position: relative;
+    }
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.22);
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fff0f6;
+      box-shadow: 0 0 10px var(--accent-glow, rgba(255, 79, 158, 0.95));
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+    input[type="range"].scrubber::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border: none;
+      border-radius: 50%;
+      background: #fff0f6;
+      box-shadow: 0 0 10px var(--accent-glow, rgba(255, 79, 158, 0.95));
+      cursor: pointer;
+    }
+
+    .phase-pill {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 240, 0.72);
+      min-width: 48px;
+      text-align: center;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .time-readout {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.62);
+      min-width: 31px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .speed-btn {
+      height: 24px;
+      min-width: 32px;
+      padding: 0 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 240, 248, 0.88);
+      font-family: inherit;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+    .speed-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+    .speed-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Theme dots */
+    .theme-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 7px;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .theme-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
+    }
+    .theme-dot:hover {
+      transform: scale(1.22);
+    }
+    .theme-dot.selected {
+      border-color: #ffffff;
+      transform: scale(1.2);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
+    }
+
+    /* Customize Popover */
+    .customize-panel {
+      position: fixed;
+      bottom: 62px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 35;
+      width: min(92vw, 340px);
+      border-radius: 16px;
+      padding: 15px 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .customize-panel.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .customize-panel h3 {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 240, 248, 0.72);
+      margin-bottom: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .field {
+      margin-bottom: 9px;
+    }
+    .field:last-child {
+      margin-bottom: 0;
+    }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.55);
+      margin-bottom: 4px;
+      letter-spacing: 0.08em;
+    }
+    .field input[type="text"] {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11.5px;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .field input[type="text"]:focus {
+      border-color: rgba(255, 160, 210, 0.8);
+      background: rgba(255, 255, 255, 0.11);
+    }
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .segmented-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .seg-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.65);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-family: inherit;
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg-btn.active {
+      border-color: rgba(255, 180, 220, 0.78);
+      background: rgba(255, 100, 175, 0.22);
+      color: #ffffff;
+    }
+
+    @media (max-width: 560px) {
+      .phase-pill, .time-readout { display: none; }
+      .control-bar { padding: 5px 8px; gap: 4px; }
+      .theme-group { padding: 0 5px; gap: 5px; }
+      .brand { font-size: 9px; top: 10px; left: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="brandBadge" class="brand">
+    <span id="brandDot" class="brand-dot"></span>
+    <span>ASCII BOUQUET &middot; H: UI</span>
+    <span id="fpsReadout" style="opacity:0.65;margin-left:4px;font-variant-numeric:tabular-nums;"></span>
+  </div>
+
+  <!-- Restore UI button when hidden -->
+  <button id="restoreUiBtn" class="restore-ui-btn" title="Show Controls (H)" aria-label="Show Controls">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    </svg>
+  </button>
+
+  <!-- Customize Popover -->
+  <div id="customizePanel" class="customize-panel glass">
+    <h3>
+      <span>Customize &amp; Glow</span>
+      <button id="closePanelBtn" class="icon-btn" style="width:22px;height:22px;font-size:12px;" title="Close">✕</button>
+    </h3>
+    <div class="field">
+      <label for="tagInput">GIFT TAG</label>
+      <input id="tagInput" type="text" maxlength="20" value="for you" />
+    </div>
+    <div class="field">
+      <label for="openInput">OPENING CAPTION</label>
+      <input id="openInput" type="text" maxlength="48" value="Real flowers die. These don't." />
+    </div>
+    <div class="field">
+      <label for="closeInput">CLOSING CAPTION</label>
+      <input id="closeInput" type="text" maxlength="40" value="Yours, forever." />
+    </div>
+    <div class="field" style="margin-top:11px;">
+      <label for="glowSlider">
+        <span>GLOW INTENSITY</span>
+        <span id="glowValue">1.25×</span>
+      </label>
+      <input id="glowSlider" class="scrubber" type="range" min="40" max="200" value="125" />
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>CHARACTER DENSITY</label>
+      <div class="segmented">
+        <button id="densitySharpBtn" class="seg-btn" data-density="sharp">Sharp</button>
+        <button id="densityLushBtn" class="seg-btn active" data-density="lush">Ultra-Lush</button>
+      </div>
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>BUILD SPEED</label>
+      <div class="segmented-3">
+        <button class="seg-btn speed-opt active" data-speed="1">1&times;</button>
+        <button class="seg-btn speed-opt" data-speed="1.5">1.5&times;</button>
+        <button class="seg-btn speed-opt" data-speed="2.5">2.5&times;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleek Floating Bottom Dock -->
+  <div id="controlBar" class="control-bar glass">
+    <button id="playPauseBtn" class="icon-btn" title="Play / Pause (Space)" aria-label="Play or Pause">
+      <svg id="pauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+      </svg>
+      <svg id="playIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+        <path d="M8 5.14v13.72a1 1 0 001.52.85l10.86-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z"></path>
+      </svg>
+    </button>
+
+    <button id="replayBtn" class="icon-btn" title="Replay" aria-label="Replay">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+    </button>
+
+    <button id="speedBtn" class="speed-btn" title="Playback / Build Speed" aria-label="Cycle Build Speed">1&times;</button>
+
+    <div class="scrubber-wrap">
+      <span id="phasePill" class="phase-pill">BLOOM</span>
+      <input id="scrubber" class="scrubber" type="range" min="0" max="1000" value="0" aria-label="Timeline scrubber" />
+      <span id="timeReadout" class="time-readout">0.0s</span>
+    </div>
+
+    <div class="theme-group" title="Color Theme">
+      <button class="theme-dot selected" data-theme="pink" style="background:linear-gradient(135deg,#ff7ab8,#8d1c45);" aria-label="Pink Theme"></button>
+      <button class="theme-dot" data-theme="red" style="background:linear-gradient(135deg,#ff4d63,#7a0c1e);" aria-label="Red Theme"></button>
+      <button class="theme-dot" data-theme="white" style="background:linear-gradient(135deg,#ffffff,#8c8698);" aria-label="White Theme"></button>
+    </div>
+
+    <button id="rotateBtn" class="icon-btn active" title="Auto-Orbit" aria-label="Toggle Auto-Orbit">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+        <polyline points="21 3 21 9 15 9"></polyline>
+      </svg>
+    </button>
+
+    <button id="gearBtn" class="icon-btn" title="Glow & Text" aria-label="Glow and Text Settings">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+
+    <button id="fullscreenBtn" class="icon-btn" title="Fullscreen" aria-label="Toggle Fullscreen">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <polyline points="9 21 3 21 3 15"></polyline>
+        <line x1="21" y1="3" x2="14" y2="10"></line>
+        <line x1="3" y1="21" x2="10" y2="14"></line>
+      </svg>
+    </button>
+
+    <button id="hideUiBtn" class="icon-btn" title="Hide UI (H)" aria-label="Hide UI">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    /**
+     * ASCII Rose Bouquet // Radiant 3D HiDPI Engine (High-FPS Atlas Edition)
+     * - Pre-baked offscreen HiDPI Glyph Atlas (replaces 10k+ ctx.font/fillText calls per frame)
+     * - O(N) 256-bucket counting sort with zero per-frame object allocations
+     * - Curated additive glow list + cached radial sprites (minimal fill-rate overdraw)
+     * - Frame-rate-independent snappy orbit & zoom damping
+     * - Snappy 6.5s choreography with live 1x / 1.5x / 2.5x speed toggle
+     */
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    // UI elements
+    const brandBadge = document.getElementById('brandBadge');
+    const brandDot = document.getElementById('brandDot');
+    const fpsReadout = document.getElementById('fpsReadout');
+    const controlBar = document.getElementById('controlBar');
+    const restoreUiBtn = document.getElementById('restoreUiBtn');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const replayBtn = document.getElementById('replayBtn');
+    const speedBtn = document.getElementById('speedBtn');
+    const speedOpts = document.querySelectorAll('.speed-opt');
+    const scrubber = document.getElementById('scrubber');
+    const phasePill = document.getElementById('phasePill');
+    const timeReadout = document.getElementById('timeReadout');
+    const rotateBtn = document.getElementById('rotateBtn');
+    const gearBtn = document.getElementById('gearBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const hideUiBtn = document.getElementById('hideUiBtn');
+    const customizePanel = document.getElementById('customizePanel');
+    const closePanelBtn = document.getElementById('closePanelBtn');
+    const tagInput = document.getElementById('tagInput');
+    const openInput = document.getElementById('openInput');
+    const closeInput = document.getElementById('closeInput');
+    const glowSlider = document.getElementById('glowSlider');
+    const glowValue = document.getElementById('glowValue');
+    const densitySharpBtn = document.getElementById('densitySharpBtn');
+    const densityLushBtn = document.getElementById('densityLushBtn');
+    const themeDots = document.querySelectorAll('.theme-dot');
+
+    // Exact rich color themes
+    const THEMES = {
+      pink: {
+        name: 'pink',
+        shadow: [141, 28, 69],   // #8d1c45
+        mid:    [224, 51, 120],  // #e03378
+        core:   [255, 122, 184], // #ff7ab8
+        outer:  [255, 194, 222], // #ffc2de
+        rim:    [255, 240, 246], // #fff0f6
+        auraHex: '#ff4f9e',
+        auraRGB: '255, 79, 158',
+        bgAura:  '145, 22, 78',
+        text:   '#ffe8f2',
+        heart:  '#ff6eb4',
+        glowHex: 'rgba(255, 79, 158, 0.95)'
+      },
+      red: {
+        name: 'red',
+        shadow: [122, 12, 30],   // #7a0c1e
+        mid:    [217, 27, 56],   // #d91b38
+        core:   [255, 77, 99],   // #ff4d63
+        outer:  [255, 163, 173], // #ffa3ad
+        rim:    [255, 232, 235], // #ffe8eb
+        auraHex: '#ff2e4c',
+        auraRGB: '255, 46, 76',
+        bgAura:  '125, 14, 30',
+        text:   '#ffeaed',
+        heart:  '#ff445d',
+        glowHex: 'rgba(255, 46, 76, 0.95)'
+      },
+      white: {
+        name: 'white',
+        shadow: [123, 117, 133], // #7b7585
+        mid:    [203, 197, 214], // #cbc5d6
+        core:   [236, 233, 245], // #ece9f5
+        outer:  [250, 249, 255], // #faf9ff
+        rim:    [255, 255, 255], // #ffffff
+        auraHex: '#d6d2ff',
+        auraRGB: '214, 210, 255',
+        bgAura:  '92, 88, 128',
+        text:   '#ffffff',
+        heart:  '#eef0ff',
+        glowHex: 'rgba(214, 210, 255, 0.95)'
+      }
+    };
+
+    let activeTheme = 'pink';
+    let glowIntensity = 1.25;
+    let densityMode = 'lush'; // 'sharp' | 'lush'
+    let playSpeed = 1.0;
+    let uiHidden = false;
+
+    const stateText = {
+      tag: 'for you',
+      opening: "Real flowers die. These don't.",
+      closing: 'Yours, forever.'
+    };
+
+    // Cached offscreen radial glow sprites for blazing 60 FPS bloom
+    const glowSpriteSize = 128;
+    const themeGlowSprite = document.createElement('canvas');
+    themeGlowSprite.width = themeGlowSprite.height = glowSpriteSize;
+    const whiteGlowSprite = document.createElement('canvas');
+    whiteGlowSprite.width = whiteGlowSprite.height = glowSpriteSize;
+    const leafGlowSprite = document.createElement('canvas');
+    leafGlowSprite.width = leafGlowSprite.height = glowSpriteSize;
+
+    function buildGlowSprite(targetCanvas, r, g, b, innerAlpha = 0.85) {
+      const gctx = targetCanvas.getContext('2d');
+      const half = glowSpriteSize / 2;
+      gctx.clearRect(0, 0, glowSpriteSize, glowSpriteSize);
+      const grad = gctx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0.0, `rgba(${r}, ${g}, ${b}, ${innerAlpha})`);
+      grad.addColorStop(0.28, `rgba(${r}, ${g}, ${b}, ${innerAlpha * 0.42})`);
+      grad.addColorStop(0.62, `rgba(${r}, ${g}, ${b}, ${innerAlpha * 0.12})`);
+      grad.addColorStop(1.0, `rgba(${r}, ${g}, ${b}, 0)`);
+      gctx.fillStyle = grad;
+      gctx.fillRect(0, 0, glowSpriteSize, glowSpriteSize);
+    }
+
+    // ------------------------------------------------------------
+    // Pre-baked HiDPI Glyph Atlas (huge 20x-40x Canvas 2D speedup)
+    // ------------------------------------------------------------
+    const ATLAS_CELL = 36;
+    const ATLAS_FONT_PX = 24;
+    const CELL_TO_FONT = ATLAS_CELL / ATLAS_FONT_PX;
+    const ALL_CHARS = ['@', '#', '%', 'W', '8', '0', '*', '+', '=', ':', ';', '.', 'a', 'e', 'o', 's', 'k', 'n', 'v', 'x', '|', '-', 'i', 'l', '1'];
+    const DOT_COL = ALL_CHARS.length;
+    const ATLAS_COLS = DOT_COL + 1;
+    const CHAR_TO_COL = {};
+    for (let i = 0; i < ALL_CHARS.length; i++) CHAR_TO_COL[ALL_CHARS[i]] = i;
+
+    const ROSE_ROLE_ROW = { shadow: 0, mid: 1, core: 2, outer: 3, rim: 4 };
+    const STATIC_ROWS = [
+      [28, 97, 68],    // 0: leaf shadow
+      [54, 163, 112],  // 1: leaf mid
+      [123, 240, 178], // 2: leaf mint rim
+      [134, 138, 150], // 3: wrap dark silver
+      [180, 184, 198], // 4: wrap mid silver
+      [224, 229, 242], // 5: wrap light silver
+      [252, 253, 255], // 6: bright white / bow rim
+      [212, 218, 234]  // 7: bow pearl silver
+    ];
+
+    const roseAtlas = document.createElement('canvas');
+    roseAtlas.width = ATLAS_COLS * ATLAS_CELL;
+    roseAtlas.height = 5 * ATLAS_CELL;
+
+    const staticAtlas = document.createElement('canvas');
+    staticAtlas.width = ATLAS_COLS * ATLAS_CELL;
+    staticAtlas.height = STATIC_ROWS.length * ATLAS_CELL;
+
+    function fillGlyphAtlas(targetCanvas, rowsRGB) {
+      const actx = targetCanvas.getContext('2d');
+      actx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+      actx.font = `700 ${ATLAS_FONT_PX}px "JetBrains Mono", "Fira Code", ui-monospace, Menlo, monospace`;
+      actx.textAlign = 'center';
+      actx.textBaseline = 'middle';
+      const half = ATLAS_CELL * 0.5;
+      const dotR = ATLAS_CELL * 0.115;
+
+      for (let r = 0; r < rowsRGB.length; r++) {
+        const rgb = rowsRGB[r];
+        actx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+        const cy = r * ATLAS_CELL + half;
+
+        for (let c = 0; c < ALL_CHARS.length; c++) {
+          actx.fillText(ALL_CHARS[c], c * ATLAS_CELL + half, cy);
+        }
+        // Final column stores a crisp sparkle dot
+        actx.beginPath();
+        actx.arc(DOT_COL * ATLAS_CELL + half, cy, dotR, 0, Math.PI * 2);
+        actx.fill();
+      }
+    }
+
+    function refreshThemeSprites() {
+      const t = THEMES[activeTheme];
+      buildGlowSprite(themeGlowSprite, t.core[0], t.core[1], t.core[2], 0.92);
+      fillGlyphAtlas(roseAtlas, [t.shadow, t.mid, t.core, t.outer, t.rim]);
+      document.documentElement.style.setProperty('--accent-glow', t.glowHex);
+      brandDot.style.background = t.auraHex;
+      brandDot.style.boxShadow = `0 0 10px ${t.auraHex}`;
+      updateScrubberTrack();
+    }
+    buildGlowSprite(whiteGlowSprite, 238, 244, 255, 0.82);
+    buildGlowSprite(leafGlowSprite, 92, 230, 158, 0.68);
+    fillGlyphAtlas(staticAtlas, STATIC_ROWS);
+
+    // Character sets
+    const CORE_CHARS = ['@', '#', '%', 'W', '8', '0', '*', '+', '='];
+    const EDGE_CHARS = [':', ';', '.', 'a', 'e', 'o', 's', 'k', 'n'];
+    const LEAF_CHARS = ['#', '*', '+', '=', ':', 'v', 'x', ';', 'o'];
+    const WRAP_CHARS = ['#', '=', '+', '*', ':', ';', '-', 'i', 'l', '1', '0'];
+    const BOW_CHARS  = ['@', '#', '*', '+', '%', '=', 'x', 'o'];
+
+    // Math helpers
+    const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    function rotateEuler(x, y, z, rx, ry, rz) {
+      const y1 = y * Math.cos(rx) - z * Math.sin(rx);
+      const z1 = y * Math.sin(rx) + z * Math.cos(rx);
+      const x1 = x;
+      const x2 = x1 * Math.cos(ry) + z1 * Math.sin(ry);
+      const z2 = -x1 * Math.sin(ry) + z1 * Math.cos(ry);
+      const x3 = x2 * Math.cos(rz) - y1 * Math.sin(rz);
+      const y3 = x2 * Math.sin(rz) + y1 * Math.cos(rz);
+      return [x3, y3, z2];
+    }
+
+    // HiDPI responsive canvas
+    let W = 0, H = 0, DPR = 1;
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // ------------------------------------------------------------
+    // Pre-computed 3D Bouquet Geometry (Zero-GC Pooled Arrays)
+    // ------------------------------------------------------------
+    const particles = [];
+    const glowIndices = [];
+    const driftingPetals = [];
+    const stardust = [];
+
+    // O(N) 256-bucket depth sort buffers
+    const SORT_BUCKETS = 256;
+    const bucketHead = new Int32Array(SORT_BUCKETS);
+    let nextNode = new Int32Array(1);
+
+    function addSculptedRose(cfg) {
+      const { cx, cy, cz, scale, rx, ry, rz, bloomStart, bloomDur, isHero } = cfg;
+      const isLush = densityMode === 'lush';
+      const goldenAngle = 2.399963229728653;
+
+      // Hoist Euler trig outside triple loop for instant bouquet builds
+      const cRx = Math.cos(rx), sRx = Math.sin(rx);
+      const cRy = Math.cos(ry), sRy = Math.sin(ry);
+      const cRz = Math.cos(rz), sRz = Math.sin(rz);
+
+      // Tuned dense petal whorls (looks lush & crisp at 60+ FPS with atlas sprites)
+      const layers = isHero ? (isLush ? 18 : 14) : (isLush ? 12 : 9);
+      const uSteps = isHero ? (isLush ? 7 : 6) : (isLush ? 6 : 5);
+      const vSteps = isHero ? (isLush ? 9 : 8) : (isLush ? 7 : 6);
+
+      for (let l = 0; l < layers; l++) {
+        const ln = l / (layers - 1); // 0 inner swirl -> 1 outer petal
+        const az = l * goldenAngle;
+
+        for (let iu = 0; iu < uSteps; iu++) {
+          const u = iu / (uSteps - 1);
+          for (let iv = 0; iv < vSteps; iv++) {
+            const v = (iv / (vSteps - 1)) * 2 - 1;
+            const ju = clamp(u + (Math.random() - 0.5) * 0.045, 0, 1);
+            const jv = clamp(v + (Math.random() - 0.5) * 0.055, -1, 1);
+
+            const widthEnv = Math.sin(Math.pow(ju, 0.7) * Math.PI);
+            const spread = jv * widthEnv;
+            const lipCurl = Math.pow(ju, 2.3) * 0.14 * (0.5 + 0.5 * Math.cos(jv * Math.PI));
+            const ruffle = Math.sin(jv * Math.PI * 3.0 + l * 1.15) * 0.055 * Math.abs(jv) * ju;
+
+            // Closed bud geometry
+            const budR = lerp(0.09, 0.64, Math.pow(ln, 0.85)) * (0.28 + 0.75 * Math.sin(ju * Math.PI * 0.88));
+            const budY = -ju * lerp(1.08, 1.42, ln) + spread * spread * 0.08;
+            const budA = az + spread * lerp(1.02, 0.64, ln);
+            const bx = budR * Math.cos(budA) * scale;
+            const bz = budR * Math.sin(budA) * scale;
+            const by = budY * scale;
+
+            // Full open cupped bloom geometry
+            const flare = lerp(0.24, 1.45, Math.pow(ln, 1.02)) + lipCurl * lerp(0.8, 3.2, ln);
+            const petalLen = lerp(0.86, 1.72, Math.pow(ln, 0.76));
+            const rDist = lerp(0.06, 0.44, ln) + petalLen * Math.sin(flare) * Math.pow(ju, 0.82);
+            const hOff = petalLen * Math.cos(flare) * ju - Math.pow(ju, 3.0) * lerp(0, 0.36, ln);
+            const bloomA = az + spread * lerp(1.16, 0.74, ln);
+
+            const fx = (rDist + ruffle) * Math.cos(bloomA) * scale;
+            const fz = (rDist + ruffle) * Math.sin(bloomA) * scale;
+            const fy = (-hOff + ruffle * 0.65) * scale;
+
+            // Inlined Euler rotation (zero tuple allocations)
+            const by1 = by * cRx - bz * sRx;
+            const bz1 = by * sRx + bz * cRx;
+            const bx2 = bx * cRy + bz1 * sRy;
+            const rbz = -bx * sRy + bz1 * cRy;
+            const rbx = bx2 * cRz - by1 * sRz;
+            const rby = bx2 * sRz + by1 * cRz;
+
+            const fy1 = fy * cRx - fz * sRx;
+            const fz1 = fy * sRx + fz * cRx;
+            const fx2 = fx * cRy + fz1 * sRy;
+            const rfz = -fx * sRy + fz1 * cRy;
+            const rfx = fx2 * cRz - fy1 * sRz;
+            const rfy = fx2 * sRz + fy1 * cRz;
+
+            const isRim = ju > 0.82 || (Math.abs(jv) > 0.8 && ju > 0.5);
+            let role = 'mid';
+            let rimWeight = 0;
+            if (isRim) {
+              role = 'rim';
+              rimWeight = 1;
+            } else if (ju > 0.60) {
+              role = 'outer';
+              rimWeight = 0.55;
+            } else if (ln < 0.28 && ju < 0.46) {
+              role = 'shadow';
+            } else if (ln < 0.52) {
+              role = 'core';
+              rimWeight = 0.3;
+            }
+
+            const isDot = Math.random() < (isRim ? 0.32 : 0.12);
+            const ch = (role === 'shadow' || role === 'mid' || role === 'core')
+              ? pick(CORE_CHARS)
+              : pick(EDGE_CHARS);
+            const colIdx = isDot ? DOT_COL : (CHAR_TO_COL[ch] ?? 0);
+            const size = isHero ? lerp(9.0, 13.0, Math.random()) : lerp(8.2, 11.8, Math.random());
+
+            const idx = particles.length;
+            const hasGlow = rimWeight >= 1 && Math.random() < 0.28;
+            if (hasGlow) glowIndices.push(idx);
+
+            particles.push({
+              kind: 0, // 0 = rose, 1 = leaf, 2 = wrap, 3 = bow
+              isRose: true,
+              atlasX: colIdx * ATLAS_CELL,
+              atlasY: ROSE_ROLE_ROW[role] * ATLAS_CELL,
+              glowType: 0, // 0 = theme, 1 = leaf, 2 = white
+              rimWeight,
+              layerBias: isHero ? 0.26 : -0.05,
+              bx: cx + rbx, by: cy + rby, bz: cz + rbz,
+              fx: cx + rfx, fy: cy + rfy, fz: cz + rfz,
+              sx: cx + rfx * 1.9 + (Math.random() - 0.5) * 2.5,
+              sy: cy + rfy * 1.75 - 1.2 + (Math.random() - 0.5) * 2.2,
+              sz: cz + rfz * 1.9 + (Math.random() - 0.5) * 2.5,
+              sizeMul: (size / 76) * CELL_TO_FONT,
+              bloomStart,
+              bloomDur,
+              isHero,
+              phase: Math.random() * Math.PI * 2,
+              speed: 1.8 + Math.random() * 2.4,
+              // Pre-allocated mutable frame state (zero GC!)
+              visible: false,
+              px: 0, py: 0, scale: 1, alpha: 1
+            });
+          }
+        }
+      }
+    }
+
+    function buildBouquet() {
+      particles.length = 0;
+      glowIndices.length = 0;
+      const isLush = densityMode === 'lush';
+
+      // Snappy 7-Rose Dome (fully bloomed in ~4.5s!)
+      addSculptedRose({ cx:  0.0,  cy: -2.02, cz:  0.58, scale: 1.38, rx: 0.40, ry:  0.0,  rz:  0.0,  bloomStart: 0.0,  bloomDur: 1.05, isHero: true  });
+      addSculptedRose({ cx: -1.92, cy: -1.72, cz:  0.06, scale: 0.98, rx: 0.46, ry: -0.42, rz: -0.36, bloomStart: 1.65, bloomDur: 0.95, isHero: false });
+      addSculptedRose({ cx:  1.92, cy: -1.68, cz:  0.10, scale: 1.00, rx: 0.44, ry:  0.44, rz:  0.34, bloomStart: 2.05, bloomDur: 0.95, isHero: false });
+      addSculptedRose({ cx: -1.28, cy: -3.08, cz: -0.72, scale: 0.92, rx: 0.24, ry: -0.26, rz: -0.22, bloomStart: 2.45, bloomDur: 0.95, isHero: false });
+      addSculptedRose({ cx:  1.26, cy: -3.10, cz: -0.70, scale: 0.92, rx: 0.22, ry:  0.28, rz:  0.22, bloomStart: 2.85, bloomDur: 0.95, isHero: false });
+      addSculptedRose({ cx:  0.0,  cy: -3.50, cz: -1.02, scale: 0.95, rx: 0.16, ry:  0.0,  rz:  0.0,  bloomStart: 3.25, bloomDur: 0.95, isHero: false });
+      addSculptedRose({ cx:  0.04, cy: -0.78, cz:  0.96, scale: 0.85, rx: 0.64, ry:  0.06, rz:  0.04, bloomStart: 3.60, bloomDur: 0.90, isHero: false });
+
+      // Lush emerald-jade foliage collar & tucked leaves with crisp mint rims
+      const leafAngles = [-2.75, -2.35, -1.9, -1.45, -1.0, -0.55, -0.1, 0.35, 0.8, 1.25, 1.7, 2.15, 2.6, 3.0];
+      const leafPts = isLush ? 36 : 24;
+      leafAngles.forEach((ang, idx) => {
+        const len = 1.95 + (idx % 3) * 0.42;
+        const baseY = -0.32 - (idx % 2) * 0.42;
+        const isFrontLeaf = Math.sin(ang) > 0;
+        const cosA = Math.cos(ang), sinA = Math.sin(ang);
+        for (let i = 0; i < leafPts; i++) {
+          const u = Math.pow(Math.random(), 0.72);
+          const v = Math.random() * 2 - 1;
+          const serration = 1 + 0.14 * Math.sin(u * Math.PI * 10);
+          const widthEnv = Math.sin(u * Math.PI) * 0.54 * serration;
+          const lx = cosA * (0.95 + u * len) - sinA * v * widthEnv;
+          const lz = sinA * (0.95 + u * len) + cosA * v * widthEnv;
+          const ly = baseY - u * 1.15 + Math.abs(v) * 0.12 + u * u * 0.32;
+
+          const isRimOrVein = Math.abs(v) > 0.78 || Math.abs(v) < 0.08 || u > 0.88;
+          const row = isRimOrVein ? 2 : (Math.random() < 0.35 ? 0 : 1);
+          const colIdx = CHAR_TO_COL[pick(LEAF_CHARS)] ?? 0;
+          const pIdx = particles.length;
+          if (isRimOrVein && Math.random() < 0.22) glowIndices.push(pIdx);
+
+          particles.push({
+            kind: 1,
+            isRose: false,
+            atlasX: colIdx * ATLAS_CELL,
+            atlasY: row * ATLAS_CELL,
+            glowType: 1,
+            rimWeight: isRimOrVein ? 0.75 : 0,
+            layerBias: isFrontLeaf ? 0.1 : -0.35,
+            fx: lx, fy: ly, fz: lz,
+            sx: lx * 1.95 + (Math.random() - 0.5) * 2.8,
+            sy: ly + (Math.random() - 0.5) * 2.6,
+            sz: lz * 1.95 + (Math.random() - 0.5) * 2.8,
+            sizeMul: (lerp(8.4, 11.4, Math.random()) / 76) * CELL_TO_FONT,
+            assembleStart: 0.85 + Math.random() * 0.45,
+            assembleDur: 0.72,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.4 + Math.random() * 1.6,
+            visible: false,
+            px: 0, py: 0, scale: 1, alpha: 1
+          });
+        }
+      });
+
+      // Slender stems converging down into the waist
+      const pipeCol = CHAR_TO_COL['|'];
+      const stemPts = isLush ? 14 : 10;
+      for (let s = 0; s < 9; s++) {
+        const ang = (s / 9) * Math.PI * 2;
+        const startR = 0.55 + (s % 2) * 0.25;
+        const cosA = Math.cos(ang), sinA = Math.sin(ang);
+        for (let i = 0; i < stemPts; i++) {
+          const t = i / (stemPts - 1);
+          const x = cosA * lerp(startR, 0.2, t);
+          const z = sinA * lerp(startR * 0.8, 0.18, t);
+          const y = lerp(-0.55, 2.35, t);
+          particles.push({
+            kind: 1,
+            isRose: false,
+            atlasX: pipeCol * ATLAS_CELL,
+            atlasY: 1 * ATLAS_CELL,
+            glowType: 1,
+            rimWeight: 0,
+            layerBias: -0.2,
+            fx: x, fy: y, fz: z,
+            sx: x * 2.2, sy: y + 1.2, sz: z * 2.2,
+            sizeMul: (9.2 / 76) * CELL_TO_FONT,
+            assembleStart: 0.9 + t * 0.35,
+            assembleDur: 0.68,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.0,
+            visible: false,
+            px: 0, py: 0, scale: 1, alpha: 1
+          });
+        }
+      }
+
+      // Crisp frosted-silver pleated origami wrapping paper cone
+      const wrapRows = isLush ? 32 : 24;
+      const starCol = CHAR_TO_COL['*'];
+      for (let r = 0; r < wrapRows; r++) {
+        const t = r / (wrapRows - 1);
+        const y = lerp(-1.58, 3.88, t);
+        const radius = t < 0.62
+          ? lerp(0.56, 2.86, Math.pow((0.62 - t) / 0.62, 0.86))
+          : lerp(0.56, 1.54, Math.pow((t - 0.62) / 0.38, 0.9));
+
+        const cols = Math.floor(lerp(isLush ? 20 : 16, isLush ? 42 : 31, radius / 2.86));
+        for (let c = 0; c < cols; c++) {
+          const ang = (c / cols) * Math.PI * 2 + (r % 2) * 0.07;
+          const pleat = Math.sin(ang * 8 + t * 1.4);
+          const fold = pleat * 0.13;
+          const x = (radius + fold) * Math.cos(ang);
+          const z = (radius + fold) * Math.sin(ang) * 0.82;
+
+          const isTopEdge = r <= 1;
+          const yAdj = y + (z < 0 && t < 0.34 ? -0.62 * (1 - t / 0.34) * Math.abs(z / Math.max(radius, 0.1)) : 0)
+            + (isTopEdge ? Math.sin(ang * 10) * 0.08 : 0);
+
+          let row;
+          if (isTopEdge) row = 6;
+          else if (pleat > 0.45) row = 5;
+          else if (pleat > -0.25) row = 4;
+          else row = 3;
+
+          const colIdx = isTopEdge ? starCol : (CHAR_TO_COL[pick(WRAP_CHARS)] ?? 0);
+          const pIdx = particles.length;
+          const rimWeight = isTopEdge ? 0.95 : (pleat > 0.7 ? 0.5 : 0);
+          if ((isTopEdge && Math.random() < 0.45) || (pleat > 0.78 && Math.random() < 0.12)) {
+            glowIndices.push(pIdx);
+          }
+
+          particles.push({
+            kind: 2,
+            isRose: false,
+            atlasX: colIdx * ATLAS_CELL,
+            atlasY: row * ATLAS_CELL,
+            glowType: 2,
+            rimWeight,
+            layerBias: z < 0 ? -0.55 : 0.35,
+            fx: x, fy: yAdj, fz: z,
+            sx: x * 2.1 + (Math.random() - 0.5) * 3.0,
+            sy: yAdj + 1.8 + (Math.random() - 0.5) * 2.2,
+            sz: z * 2.1 + (Math.random() - 0.5) * 3.0,
+            sizeMul: ((isTopEdge ? 10.4 : lerp(8.4, 10.8, Math.random())) / 76) * CELL_TO_FONT,
+            assembleStart: 0.85 + t * 0.38 + Math.random() * 0.22,
+            assembleDur: 0.72,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.2 + Math.random() * 1.6,
+            visible: false,
+            px: 0, py: 0, scale: 1, alpha: 1
+          });
+        }
+      }
+
+      // Shining Pearl-Silver Satin Ribbon Bow (waist y = 1.75)
+      const bowY = 1.75;
+      const bowZ = 0.68;
+
+      const bandCount = isLush ? 56 : 40;
+      for (let i = 0; i < bandCount; i++) {
+        const ang = (i / bandCount) * Math.PI * 2;
+        const x = 0.62 * Math.cos(ang);
+        const z = 0.55 * Math.sin(ang);
+        const y = bowY + (Math.random() - 0.5) * 0.24;
+        const pIdx = particles.length;
+        if (Math.random() < 0.28) glowIndices.push(pIdx);
+        particles.push({
+          kind: 3,
+          isRose: false,
+          atlasX: (CHAR_TO_COL[pick(BOW_CHARS)] ?? 0) * ATLAS_CELL,
+          atlasY: (Math.random() < 0.4 ? 6 : 7) * ATLAS_CELL,
+          glowType: 2,
+          rimWeight: 0.75,
+          layerBias: 0.55,
+          fx: x, fy: y, fz: z,
+          sx: x * 2.4 + (Math.random() - 0.5) * 2.2,
+          sy: y + 1.2,
+          sz: z * 2.4 + (Math.random() - 0.5) * 2.2,
+          sizeMul: (9.8 / 76) * CELL_TO_FONT,
+          assembleStart: 1.15 + Math.random() * 0.25,
+          assembleDur: 0.64,
+          phase: Math.random() * Math.PI * 2,
+          speed: 2.2,
+          visible: false,
+          px: 0, py: 0, scale: 1, alpha: 1
+        });
+      }
+
+      const knotChars = ['@', '#', '*', '%'];
+      const knotCount = isLush ? 24 : 18;
+      for (let i = 0; i < knotCount; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const r = Math.random() * 0.24;
+        const pIdx = particles.length;
+        if (i % 2 === 0) glowIndices.push(pIdx);
+        particles.push({
+          kind: 3,
+          isRose: false,
+          atlasX: CHAR_TO_COL[pick(knotChars)] * ATLAS_CELL,
+          atlasY: 6 * ATLAS_CELL,
+          glowType: 2,
+          rimWeight: 1.0,
+          layerBias: 0.72,
+          fx: Math.cos(ang) * r,
+          fy: bowY + Math.sin(ang) * r * 0.9,
+          fz: bowZ + 0.08,
+          sx: Math.cos(ang) * 1.9,
+          sy: bowY + 1.3,
+          sz: bowZ + 2.0,
+          sizeMul: (10.6 / 76) * CELL_TO_FONT,
+          assembleStart: 1.22 + Math.random() * 0.2,
+          assembleDur: 0.62,
+          phase: Math.random() * Math.PI * 2,
+          speed: 2.6,
+          visible: false,
+          px: 0, py: 0, scale: 1, alpha: 1
+        });
+      }
+
+      [-1, 1].forEach((side) => {
+        const loopCount = isLush ? 80 : 55;
+        for (let i = 0; i < loopCount; i++) {
+          const t = (i / loopCount) * Math.PI * 2;
+          const isEdge = Math.sin(t * 2) > 0.25;
+          const lx = side * (0.22 + 0.92 * Math.pow(Math.sin(t / 2), 0.7));
+          const ly = bowY - Math.sin(t) * 0.62 + (Math.random() - 0.5) * 0.14;
+          const lz = bowZ + Math.cos(t) * 0.18 + Math.abs(lx) * 0.08;
+          const pIdx = particles.length;
+          if (isEdge && Math.random() < 0.35) glowIndices.push(pIdx);
+          particles.push({
+            kind: 3,
+            isRose: false,
+            atlasX: (CHAR_TO_COL[pick(BOW_CHARS)] ?? 0) * ATLAS_CELL,
+            atlasY: (isEdge ? 6 : 7) * ATLAS_CELL,
+            glowType: 2,
+            rimWeight: isEdge ? 0.9 : 0.35,
+            layerBias: 0.65,
+            fx: lx, fy: ly, fz: lz,
+            sx: lx * 2.2 + (Math.random() - 0.5) * 2.4,
+            sy: ly + (Math.random() - 0.5) * 2.8,
+            sz: lz * 2.2 + (Math.random() - 0.5) * 2.4,
+            sizeMul: (lerp(9.0, 11.8, Math.random()) / 76) * CELL_TO_FONT,
+            assembleStart: 1.25 + Math.random() * 0.25,
+            assembleDur: 0.64,
+            phase: Math.random() * Math.PI * 2,
+            speed: 2.3 + Math.random() * 2.0,
+            visible: false,
+            px: 0, py: 0, scale: 1, alpha: 1
+          });
+        }
+
+        const tailCount = isLush ? 52 : 36;
+        for (let i = 0; i < tailCount; i++) {
+          const u = i / (tailCount - 1);
+          const notch = u > 0.88 ? Math.abs(Math.random() - 0.5) * 0.18 : 0;
+          const tx = side * (0.14 + u * 0.96 + Math.sin(u * Math.PI * 2) * 0.14);
+          const ty = bowY + 0.12 + u * 2.02 - notch;
+          const tz = bowZ + Math.sin(u * Math.PI) * 0.24 + (Math.random() - 0.5) * 0.06;
+          const pIdx = particles.length;
+          if (u > 0.72 && Math.random() < 0.3) glowIndices.push(pIdx);
+          particles.push({
+            kind: 3,
+            isRose: false,
+            atlasX: (CHAR_TO_COL[pick(BOW_CHARS)] ?? 0) * ATLAS_CELL,
+            atlasY: (u > 0.78 ? 6 : 7) * ATLAS_CELL,
+            glowType: 2,
+            rimWeight: 0.6,
+            layerBias: 0.62,
+            fx: tx + (Math.random() - 0.5) * 0.18,
+            fy: ty,
+            fz: tz,
+            sx: tx * 2.2,
+            sy: ty + 1.5,
+            sz: tz * 2.2,
+            sizeMul: (lerp(8.8, 11.0, Math.random()) / 76) * CELL_TO_FONT,
+            assembleStart: 1.32 + u * 0.25,
+            assembleDur: 0.62,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.9 + Math.random() * 1.8,
+            visible: false,
+            px: 0, py: 0, scale: 1, alpha: 1
+          });
+        }
+      });
+
+      // Ensure O(N) counting sort linked-list buffer matches particle count
+      if (nextNode.length < particles.length) {
+        nextNode = new Int32Array(particles.length);
+      }
+
+      // Drifting 3D glowing petals across background & foreground
+      driftingPetals.length = 0;
+      for (let i = 0; i < 32; i++) {
+        driftingPetals.push({
+          x: (Math.random() - 0.5) * 16,
+          y: (Math.random() - 0.5) * 12,
+          z: (Math.random() - 0.5) * 10 - 1.2,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: 0.22 + Math.random() * 0.34,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 1.4,
+          size: 5.5 + Math.random() * 6.5,
+          alpha: 0.48 + Math.random() * 0.44,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Floating stardust motes
+      stardust.length = 0;
+      for (let i = 0; i < 55; i++) {
+        stardust.push({
+          x: (Math.random() - 0.5) * 18,
+          y: (Math.random() - 0.5) * 14,
+          z: (Math.random() - 0.5) * 12,
+          size: 1.2 + Math.random() * 2.1,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.9 + Math.random() * 1.9
+        });
+      }
+    }
+
+    // ------------------------------------------------------------
+    // Camera, Orbit, Timeline & Controls (Snappy 6.5s Build)
+    // ------------------------------------------------------------
+    const DURATION = 6.5;
+    let time = 0;
+    let isPlaying = true;
+    let isScrubbing = false;
+    let autoRotate = true;
+
+    let userYaw = 0.06;
+    let userPitch = 0.12;
+    let targetYaw = 0.06;
+    let targetPitch = 0.12;
+    let userZoomMul = 1.0;
+    let targetZoomMul = 1.0;
+
+    let isDragging = false;
+    let lastX = 0, lastY = 0;
+    let pinchDist = null;
+    let pinchZoom = 1.0;
+
+    function updateScrubberTrack() {
+      const pct = clamp((time / DURATION) * 100, 0, 100);
+      const t = THEMES[activeTheme];
+      scrubber.style.background = `linear-gradient(to right, ${t.auraHex} 0%, ${t.auraHex} ${pct}%, rgba(255,255,255,0.22) ${pct}%, rgba(255,255,255,0.22) 100%)`;
+    }
+
+    // Initialize theme sprites and geometry after DURATION and time are declared
+    refreshThemeSprites();
+    buildBouquet();
+
+    function updatePhasePill() {
+      if (time < 1.0) phasePill.textContent = 'BLOOM';
+      else if (time < 2.1) phasePill.textContent = 'REVEAL';
+      else if (time < 4.6) phasePill.textContent = 'BOUQUET';
+      else phasePill.textContent = 'FOREVER';
+    }
+
+    function setSpeed(val) {
+      playSpeed = val;
+      const label = val === 1 ? '1×' : `${val}×`;
+      speedBtn.textContent = label;
+      speedOpts.forEach((btn) => {
+        btn.classList.toggle('active', parseFloat(btn.dataset.speed) === val);
+      });
+    }
+
+    function resetView() {
+      targetYaw = 0.06;
+      targetPitch = 0.12;
+      targetZoomMul = 1.0;
+    }
+
+    // Snappy orbit & zoom interactions
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      targetYaw += (e.clientX - lastX) * 0.0095;
+      targetPitch = clamp(targetPitch + (e.clientY - lastY) * 0.0075, -0.45, 0.72);
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => (isDragging = false));
+    canvas.addEventListener('pointercancel', () => (isDragging = false));
+    canvas.addEventListener('dblclick', resetView);
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      targetZoomMul = clamp(targetZoomMul + e.deltaY * 0.00075, 0.55, 1.65);
+    }, { passive: false });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        pinchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        pinchZoom = targetZoomMul;
+      }
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchDist) {
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        targetZoomMul = clamp(pinchZoom * (pinchDist / d), 0.55, 1.65);
+      }
+    }, { passive: true });
+    canvas.addEventListener('touchend', () => (pinchDist = null), { passive: true });
+
+    // UI Toggle helpers
+    function setUiHidden(hide) {
+      uiHidden = hide;
+      controlBar.classList.toggle('hidden-ui', hide);
+      brandBadge.style.opacity = hide ? '0' : '1';
+      restoreUiBtn.style.display = hide ? 'inline-flex' : 'none';
+      if (hide) {
+        customizePanel.classList.remove('open');
+        gearBtn.classList.remove('active');
+      }
+    }
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        isPlaying = !isPlaying;
+        syncPlayIcons();
+      } else if (e.key === 'h' || e.key === 'H') {
+        setUiHidden(!uiHidden);
+      } else if (e.key === 'r' || e.key === 'R') {
+        time = 0;
+        isPlaying = true;
+        syncPlayIcons();
+      }
+    });
+
+    function syncPlayIcons() {
+      pauseIcon.style.display = isPlaying ? 'block' : 'none';
+      playIcon.style.display = isPlaying ? 'none' : 'block';
+    }
+
+    playPauseBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      syncPlayIcons();
+    });
+    replayBtn.addEventListener('click', () => {
+      time = 0;
+      isPlaying = true;
+      syncPlayIcons();
+    });
+    const SPEED_STEPS = [1, 1.5, 2.5];
+    speedBtn.addEventListener('click', () => {
+      const idx = SPEED_STEPS.indexOf(playSpeed);
+      setSpeed(SPEED_STEPS[(idx + 1) % SPEED_STEPS.length]);
+    });
+    speedOpts.forEach((btn) => {
+      btn.addEventListener('click', () => setSpeed(parseFloat(btn.dataset.speed)));
+    });
+    rotateBtn.addEventListener('click', () => {
+      autoRotate = !autoRotate;
+      rotateBtn.classList.toggle('active', autoRotate);
+    });
+    gearBtn.addEventListener('click', () => {
+      const open = customizePanel.classList.toggle('open');
+      gearBtn.classList.toggle('active', open);
+    });
+    closePanelBtn.addEventListener('click', () => {
+      customizePanel.classList.remove('open');
+      gearBtn.classList.remove('active');
+    });
+    hideUiBtn.addEventListener('click', () => setUiHidden(true));
+    restoreUiBtn.addEventListener('click', () => setUiHidden(false));
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    scrubber.addEventListener('pointerdown', () => (isScrubbing = true));
+    window.addEventListener('pointerup', () => (isScrubbing = false));
+    scrubber.addEventListener('input', (e) => {
+      time = (parseFloat(e.target.value) / 1000) * DURATION;
+      updateScrubberTrack();
+      updatePhasePill();
+    });
+
+    themeDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        themeDots.forEach((d) => d.classList.remove('selected'));
+        dot.classList.add('selected');
+        activeTheme = dot.dataset.theme;
+        refreshThemeSprites();
+      });
+    });
+
+    tagInput.addEventListener('input', (e) => (stateText.tag = e.target.value || 'for you'));
+    openInput.addEventListener('input', (e) => (stateText.opening = e.target.value));
+    closeInput.addEventListener('input', (e) => (stateText.closing = e.target.value));
+
+    glowSlider.addEventListener('input', (e) => {
+      glowIntensity = parseFloat(e.target.value) / 100;
+      glowValue.textContent = `${glowIntensity.toFixed(2)}×`;
+    });
+
+    function setDensity(mode) {
+      if (densityMode === mode) return;
+      densityMode = mode;
+      densitySharpBtn.classList.toggle('active', mode === 'sharp');
+      densityLushBtn.classList.toggle('active', mode === 'lush');
+      buildBouquet();
+    }
+    densitySharpBtn.addEventListener('click', () => setDensity('sharp'));
+    densityLushBtn.addEventListener('click', () => setDensity('lush'));
+
+    // ------------------------------------------------------------
+    // Projection Helper
+    // ------------------------------------------------------------
+    function project(x, y, z, camDist, targetY, cosY, sinY, cosP, sinP, fov, cx, cy) {
+      const py = y - targetY;
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      const y2 = py * cosP - z1 * sinP;
+      const z2 = py * sinP + z1 * cosP + camDist;
+      if (z2 <= 0.35) return null;
+      const scale = fov / z2;
+      return { x: cx + x1 * scale, y: cy + y2 * scale, z: z2, scale };
+    }
+
+    // ------------------------------------------------------------
+    // Gift Tag & Typewriter Captions
+    // ------------------------------------------------------------
+    function drawGiftTag(now, cosY, sinY, cosP, sinP, camDist, targetY, fov, cx, cy, alpha, theme) {
+      if (alpha <= 0.02) return;
+      const sway = Math.sin(now * 0.0018) * 0.075;
+      const anchor = project(0.68, 1.82, 0.72, camDist, targetY, cosY, sinY, cosP, sinP, fov, cx, cy);
+      const tagPt = project(1.78 + sway * 1.4, 2.75, 0.96, camDist, targetY, cosY, sinY, cosP, sinP, fov, cx, cy);
+      if (!anchor || !tagPt) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Gleaming silver string
+      ctx.strokeStyle = 'rgba(240, 245, 255, 0.85)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([2.5, 2.5]);
+      ctx.beginPath();
+      ctx.moveTo(anchor.x, anchor.y);
+      ctx.quadraticCurveTo(
+        lerp(anchor.x, tagPt.x, 0.38),
+        lerp(anchor.y, tagPt.y, 0.72),
+        tagPt.x,
+        tagPt.y
+      );
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Dark velvet gift tag with bright pearl-silver rim
+      ctx.translate(tagPt.x, tagPt.y);
+      ctx.rotate(0.18 + sway * 0.8);
+
+      const label = stateText.tag;
+      const fontSize = clamp(tagPt.scale * 0.16, 11, 16);
+      ctx.font = `600 ${fontSize.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
+      const textW = ctx.measureText(label).width;
+      const tw = Math.max(76, textW + 34);
+      const th = fontSize + 18;
+
+      // Subtle glow behind tag using sprite
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha * 0.25 * glowIntensity;
+      ctx.drawImage(themeGlowSprite, -tw * 0.2, -th * 0.9, tw * 1.4, th * 1.8);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = alpha;
+
+      ctx.fillStyle = 'rgba(10, 6, 12, 0.94)';
+      ctx.strokeStyle = 'rgba(255, 244, 250, 0.82)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.roundRect(-6, -th * 0.5, tw, th, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner dotted border
+      ctx.strokeStyle = `rgba(${theme.auraRGB}, 0.42)`;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.roundRect(-3, -th * 0.5 + 3, tw - 6, th - 6, 3);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Eyelet ring
+      ctx.strokeStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(4, 0, 2.6, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Crisp legible text
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, 14, 0.5);
+
+      ctx.restore();
+    }
+
+    function drawCaptions(now, theme) {
+      // Phase 2+: Opening caption
+      if (time >= 0.85 && stateText.opening) {
+        const p = clamp((time - 0.85) / 1.05, 0, 1);
+        const chars = Math.floor(p * stateText.opening.length);
+        const shown = stateText.opening.slice(0, chars);
+        const cursor = time < 2.5 && Math.floor(now / 360) % 2 === 0;
+        const y = Math.max(46, H * 0.088);
+        const fs = clamp(W * 0.023, 14, 21);
+
+        ctx.save();
+        ctx.font = `500 ${fs.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const tw = ctx.measureText(stateText.opening).width;
+        const scrim = ctx.createRadialGradient(W * 0.5, y, 4, W * 0.5, y, Math.max(90, tw * 0.72));
+        scrim.addColorStop(0, 'rgba(5, 1, 4, 0.68)');
+        scrim.addColorStop(1, 'rgba(5, 1, 4, 0)');
+        ctx.fillStyle = scrim;
+        ctx.fillRect(W * 0.5 - tw, y - fs * 1.4, tw * 2, fs * 2.8);
+
+        ctx.fillStyle = theme.text;
+        ctx.globalAlpha = clamp((time - 0.85) / 0.25, 0, 0.98);
+        ctx.fillText(shown + (cursor ? '▋' : ''), W * 0.5, y);
+        ctx.restore();
+      }
+
+      // Phase 4: Closing caption + bright pulsing heart
+      if (time >= 4.6 && stateText.closing) {
+        const p = clamp((time - 4.6) / 1.0, 0, 1);
+        const chars = Math.floor(p * stateText.closing.length);
+        const shown = stateText.closing.slice(0, chars);
+        const y = Math.min(H - 72, H * 0.875);
+        const fs = clamp(W * 0.025, 15, 23);
+
+        ctx.save();
+        ctx.font = `600 ${fs.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const fullText = stateText.closing + ' ♥';
+        const fullW = ctx.measureText(fullText).width;
+        const scrim = ctx.createRadialGradient(W * 0.5, y, 4, W * 0.5, y, Math.max(90, fullW * 0.75));
+        scrim.addColorStop(0, 'rgba(5, 1, 4, 0.72)');
+        scrim.addColorStop(1, 'rgba(5, 1, 4, 0)');
+        ctx.fillStyle = scrim;
+        ctx.fillRect(W * 0.5 - fullW, y - fs * 1.4, fullW * 2, fs * 2.8);
+
+        const done = p >= 1;
+        const tw = ctx.measureText(done ? shown + ' ' : shown).width;
+        ctx.fillStyle = theme.text;
+        ctx.globalAlpha = clamp((time - 4.6) / 0.25, 0, 1);
+        ctx.fillText(done ? shown + ' ' : shown, W * 0.5 - (done ? 9 : 0), y);
+
+        if (done) {
+          const pulse = 1 + 0.16 * Math.sin(now * 0.006);
+          ctx.translate(W * 0.5 + tw * 0.5 + 3, y);
+          ctx.scale(pulse, pulse);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.55 * glowIntensity;
+          ctx.drawImage(themeGlowSprite, -22, -22, 44, 44);
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = theme.heart;
+          ctx.fillText('♥', 0, 0);
+        }
+        ctx.restore();
+      }
+    }
+
+    // ------------------------------------------------------------
+    // Main High-FPS Render Loop (Zero-GC + Atlas + Bucket Sort)
+    // ------------------------------------------------------------
+    let lastNow = performance.now();
+    let fpsFrames = 0;
+    let fpsAccum = 0;
+    const INV_Z_RANGE = (SORT_BUCKETS - 1) / 21.5;
+
+    function animate(now) {
+      const dt = Math.min((now - lastNow) / 1000, 0.05);
+      lastNow = now;
+
+      // Lightweight FPS readout (updates twice per second)
+      fpsFrames++;
+      fpsAccum += dt;
+      if (fpsAccum >= 0.5) {
+        fpsReadout.textContent = `${Math.round(fpsFrames / fpsAccum)} FPS`;
+        fpsFrames = 0;
+        fpsAccum = 0;
+      }
+
+      if (isPlaying && !isScrubbing) {
+        time += dt * playSpeed;
+        if (time > DURATION) time = DURATION;
+        scrubber.value = Math.round((time / DURATION) * 1000);
+        updateScrubberTrack();
+        updatePhasePill();
+      }
+      timeReadout.textContent = `${time.toFixed(1)}s`;
+
+      // Frame-rate-independent snappy orbit & zoom
+      if (autoRotate && !isDragging) {
+        targetYaw += dt * (time < 1.1 ? 0.52 : 0.24);
+      }
+      const rotBlend = 1 - Math.exp(-(isDragging ? 22 : 11) * dt);
+      const zoomBlend = 1 - Math.exp(-14 * dt);
+      userYaw += (targetYaw - userYaw) * rotBlend;
+      userPitch += (targetPitch - userPitch) * rotBlend;
+      userZoomMul += (targetZoomMul - userZoomMul) * zoomBlend;
+
+      // Cinematic camera framing (bouquet fills ~68-74% of viewport height)
+      const zoomT = easeInOutCubic(clamp((time - 0.85) / 1.35, 0, 1));
+      const baseDist = lerp(4.75, 10.6, zoomT) * userZoomMul;
+      const targetY = lerp(-2.05, 0.08, zoomT);
+
+      const cosY = Math.cos(userYaw);
+      const sinY = Math.sin(userYaw);
+      const cosP = Math.cos(userPitch);
+      const sinP = Math.sin(userPitch);
+
+      const cx = W * 0.5;
+      const cy = H * 0.49;
+      const fov = Math.min(W, H) * (W < H ? 1.08 : 1.0);
+      const theme = THEMES[activeTheme];
+
+      // 1. Rich obsidian-velvet backdrop
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#050104';
+      ctx.fillRect(0, 0, W, H);
+
+      // Breathing luminous radial aura glow behind bouquet
+      const auraStrength = (time >= 4.6
+        ? 0.42 + 0.08 * Math.sin(now * 0.0024)
+        : lerp(0.28, 0.36, zoomT)) * clamp(glowIntensity, 0.4, 1.65);
+      const auraR = fov * 0.72;
+      const auraGrad = ctx.createRadialGradient(cx, cy - fov * 0.06, 10, cx, cy - fov * 0.06, auraR);
+      auraGrad.addColorStop(0.0, `rgba(${theme.auraRGB}, ${(auraStrength * 0.72).toFixed(3)})`);
+      auraGrad.addColorStop(0.38, `rgba(${theme.bgAura}, ${(auraStrength * 0.55).toFixed(3)})`);
+      auraGrad.addColorStop(1.0, 'rgba(5, 1, 4, 0)');
+      ctx.fillStyle = auraGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Ambient floating stardust motes
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < stardust.length; i++) {
+        const sd = stardust[i];
+        const py0 = sd.y - targetY;
+        const x1 = sd.x * cosY - sd.z * sinY;
+        const z1 = sd.x * sinY + sd.z * cosY;
+        const y2 = py0 * cosP - z1 * sinP;
+        const z2 = py0 * sinP + z1 * cosP + baseDist;
+        if (z2 <= 0.35) continue;
+        const sc = fov / z2;
+        const twinkle = 0.25 + 0.75 * Math.sin(now * 0.002 * sd.speed + sd.phase);
+        const s = sd.size * (sc / 58);
+        ctx.globalAlpha = clamp(twinkle * 0.45 * glowIntensity, 0, 0.85);
+        ctx.drawImage(whiteGlowSprite, cx + x1 * sc - s * 2.5, cy + y2 * sc - s * 2.5, s * 5, s * 5);
+      }
+
+      // 3. Drifting 3D glowing petals
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = `rgb(${theme.core[0]}, ${theme.core[1]}, ${theme.core[2]})`;
+      for (let i = 0; i < driftingPetals.length; i++) {
+        const dp = driftingPetals[i];
+        dp.y += dp.vy * dt;
+        dp.x += (dp.vx + Math.sin(now * 0.0009 + dp.phase) * 0.14) * dt;
+        dp.rot += dp.vrot * dt;
+        if (dp.y > 7.2) { dp.y = -6.8; dp.x = (Math.random() - 0.5) * 16; }
+
+        const py0 = dp.y - targetY;
+        const x1 = dp.x * cosY - dp.z * sinY;
+        const z1 = dp.x * sinY + dp.z * cosY;
+        const y2 = py0 * cosP - z1 * sinP;
+        const z2 = py0 * sinP + z1 * cosP + baseDist;
+        if (z2 <= 0.35) continue;
+        const sc = fov / z2;
+        const s = dp.size * (sc / 76);
+        const a = dp.alpha * clamp(1.15 - z2 / 22, 0.12, 1);
+        ctx.save();
+        ctx.translate(cx + x1 * sc, cy + y2 * sc);
+        ctx.rotate(dp.rot);
+        ctx.globalAlpha = a;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s, s * 0.52, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 4. Project & O(N) bucket-sort all bouquet particles (zero GC allocations!)
+      bucketHead.fill(-1);
+      const wrapAlpha = easeOutCubic(clamp((time - 0.9) / 0.85, 0, 1));
+      const breathe = time >= 4.6 ? Math.sin(now * 0.0018) * 0.025 : 0;
+      const nowSh = now * 0.0028;
+      const padX = 28, padY = 28;
+      const maxX = W + padX, maxY = H + padY;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        let x, y, z, alpha = 1;
+
+        if (p.kind === 0) {
+          if (p.isHero) {
+            const bt = easeOutQuart(clamp((time - p.bloomStart) / p.bloomDur, 0, 1));
+            x = p.bx + (p.fx - p.bx) * bt;
+            y = p.by + (p.fy - p.by) * bt;
+            z = p.bz + (p.fz - p.bz) * bt;
+          } else {
+            const startA = p.bloomStart - 0.25;
+            if (time < startA) { p.visible = false; continue; }
+            const appear = easeOutCubic(clamp((time - startA) / 0.52, 0, 1));
+            const bt = easeOutQuart(clamp((time - p.bloomStart) / p.bloomDur, 0, 1));
+            const tx = p.bx + (p.fx - p.bx) * bt;
+            const ty = p.by + (p.fy - p.by) * bt;
+            const tz = p.bz + (p.fz - p.bz) * bt;
+            x = p.sx + (tx - p.sx) * appear;
+            y = p.sy + (ty - p.sy) * appear;
+            z = p.sz + (tz - p.sz) * appear;
+            alpha = appear;
+          }
+          if (breathe !== 0) {
+            x *= 1 + breathe * 0.5;
+            y += breathe * 0.8;
+          }
+        } else {
+          if (time < p.assembleStart - 0.08) { p.visible = false; continue; }
+          const at = easeOutCubic(clamp((time - p.assembleStart) / p.assembleDur, 0, 1));
+          x = p.sx + (p.fx - p.sx) * at;
+          y = p.sy + (p.fy - p.sy) * at;
+          z = p.sz + (p.fz - p.sz) * at;
+          alpha = at * (p.kind === 2 ? 0.84 : 0.98);
+        }
+
+        const py0 = y - targetY;
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const y2 = py0 * cosP - z1 * sinP;
+        const z2 = py0 * sinP + z1 * cosP + baseDist;
+        if (z2 <= 0.35) { p.visible = false; continue; }
+
+        const sc = fov / z2;
+        const px = cx + x1 * sc;
+        const py = cy + y2 * sc;
+        if (px < -padX || px > maxX || py < -padY || py > maxY) { p.visible = false; continue; }
+
+        const shimmer = 0.85 + 0.15 * Math.sin(nowSh * p.speed + p.phase);
+        const depthFade = clamp(1.38 - z2 / 24, 0.36, 1.0);
+
+        p.visible = true;
+        p.px = px;
+        p.py = py;
+        p.scale = sc;
+        p.alpha = alpha * shimmer * depthFade;
+
+        let b = ((z2 - p.layerBias - 0.5) * INV_Z_RANGE) | 0;
+        if (b < 0) b = 0;
+        else if (b >= SORT_BUCKETS) b = SORT_BUCKETS - 1;
+        nextNode[i] = bucketHead[b];
+        bucketHead[b] = i;
+      }
+
+      // 5. Fast curated additive glow pass (only ~400 highlight sprites, order-independent!)
+      if (glowIntensity > 0.1) {
+        ctx.globalCompositeOperation = 'lighter';
+        const gMul = 0.32 * glowIntensity;
+        for (let k = 0; k < glowIndices.length; k++) {
+          const p = particles[glowIndices[k]];
+          if (!p.visible) continue;
+          const r = clamp(p.scale * 0.30, 8, 25);
+          ctx.globalAlpha = clamp(p.alpha * p.rimWeight * gMul, 0, 0.56);
+          const sprite = p.glowType === 0
+            ? themeGlowSprite
+            : (p.glowType === 1 ? leafGlowSprite : whiteGlowSprite);
+          ctx.drawImage(sprite, p.px - r, p.py - r, r * 2, r * 2);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      // 6. Blazing-fast HiDPI Glyph Atlas pass (back-to-front O(N), zero ctx.font calls!)
+      let lastAlpha = -1;
+      for (let b = SORT_BUCKETS - 1; b >= 0; b--) {
+        for (let idx = bucketHead[b]; idx !== -1; idx = nextNode[idx]) {
+          const p = particles[idx];
+          let drawSize = p.sizeMul * p.scale;
+          if (drawSize < 11) drawSize = 11;
+          else if (drawSize > 22) drawSize = 22;
+          const half = drawSize * 0.5;
+
+          const a = p.alpha;
+          if (Math.abs(a - lastAlpha) > 0.03) {
+            ctx.globalAlpha = a;
+            lastAlpha = a;
+          }
+
+          ctx.drawImage(
+            p.isRose ? roseAtlas : staticAtlas,
+            p.atlasX, p.atlasY, ATLAS_CELL, ATLAS_CELL,
+            p.px - half, p.py - half, drawSize, drawSize
+          );
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // 7. Hanging "for you" gift tag
+      drawGiftTag(now, cosY, sinY, cosP, sinP, baseDist, targetY, fov, cx, cy, wrapAlpha, theme);
+
+      // 8. Opening & closing captions
+      drawCaptions(now, theme);
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      lastNow = performance.now();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
